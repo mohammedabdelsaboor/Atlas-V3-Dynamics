@@ -1,0 +1,24 @@
+# Atlas v3 control project — Python dependencies
+# Create an isolated env first:
+#   python3 -m venv ~/atlas-venv && source ~/atlas-venv/bin/activate
+#   pip install -r control/requirements.txt
+
+# --- Phases 1-2: kinematics, dynamics, gait planning ---
+mujoco>=3.1
+pin>=2.7            # Pinocchio (PyPI package name is 'pin')
+numpy
+scipy
+matplotlib
+
+# --- Phase 3: QP-based MPC and whole-body control ---
+qpsolvers
+osqp
+
+# --- Phase 4+ (RL): install when you get there; needs a GPU ---
+# torch
+# gymnasium
+# stable-baselines3
+# (or Isaac Lab / MuJoCo Playground, installed separately)
+
+# --- dev ---
+pytest

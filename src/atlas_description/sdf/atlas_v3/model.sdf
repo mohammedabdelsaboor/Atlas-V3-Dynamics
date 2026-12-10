@@ -1,0 +1,2301 @@
+<?xml version="1.0" ?>
+<sdf version="1.11">
+  <model name="atlas_v3">
+    <pose>0 0 0.93 0 0 0</pose>
+    <link name="pelvis">
+      <inertial>
+        <pose>0.0111 0 0.027099999999999999 0 0 0</pose>
+        <mass>17.882000000000001</mass>
+        <inertia>
+          <ixx>0.1244</ixx>
+          <ixy>0.00080000000000000004</ixy>
+          <ixz>-0.00069999999999999999</ixz>
+          <iyy>0.095799999999999996</iyy>
+          <iyz>-0.00050000000000000001</iyz>
+          <izz>0.1167</izz>
+        </inertia>
+      </inertial>
+      <collision name="pelvis_collision">
+        <pose>0.045999999999999999 0 -0.02 1.5707963267949003 0 0</pose>
+        <geometry>
+          <cylinder>
+            <length>0.059999999999999998</length>
+            <radius>0.11</radius>
+          </cylinder>
+        </geometry>
+      </collision>
+      <collision name="pelvis_collision_1">
+        <pose>-0.029999999999999999 0 -0.02 1.5707963267949003 0 0</pose>
+        <geometry>
+          <cylinder>
+            <length>0.059999999999999998</length>
+            <radius>0.11</radius>
+          </cylinder>
+        </geometry>
+      </collision>
+      <collision name="pelvis_collision_2">
+        <pose>0.01 0.042000000000000003 0.089999999999999997 0 0 0</pose>
+        <geometry>
+          <cylinder>
+            <length>0.050000000000000003</length>
+            <radius>0.16</radius>
+          </cylinder>
+        </geometry>
+      </collision>
+      <collision name="pelvis_collision_3">
+        <pose>0.01 -0.042000000000000003 0.089999999999999997 0 0 0</pose>
+        <geometry>
+          <cylinder>
+            <length>0.050000000000000003</length>
+            <radius>0.16</radius>
+          </cylinder>
+        </geometry>
+      </collision>
+      <collision name="pelvis_collision_4">
+        <pose>-0.10000000000000001 0 -0.050000000000000003 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>0.10000000000000001 0.14999999999999999 0.20000000000000001</size>
+          </box>
+        </geometry>
+      </collision>
+      <visual name="pelvis_visual">
+        <pose>0 0 0 0 0 0</pose>
+        <geometry>
+          <mesh>
+            <scale>1 1 1</scale>
+            <uri>model://atlas_description/meshes_v3/pelvis.dae</uri>
+          </mesh>
+        </geometry>
+      </visual>
+      <sensor name="pelvis_imu" type="imu">
+        <always_on>1</always_on>
+        <update_rate>500</update_rate>
+        <topic>/model/atlas_v3/imu</topic>
+        <imu>
+          <angular_velocity>
+            <x>
+              <noise type="gaussian" />
+            </x>
+            <y>
+              <noise type="gaussian" />
+            </y>
+            <z>
+              <noise type="gaussian" />
+            </z>
+          </angular_velocity>
+          <linear_acceleration>
+            <x>
+              <noise type="gaussian" />
+            </x>
+            <y>
+              <noise type="gaussian" />
+            </y>
+            <z>
+              <noise type="gaussian" />
+            </z>
+          </linear_acceleration>
+        </imu>
+      </sensor>
+    </link>
+    <joint name="back_bkz" type="revolute">
+      <pose relative_to="pelvis">-0.012500000000000001 0 0 0 0 0</pose>
+      <parent>pelvis</parent>
+      <child>ltorso</child>
+      <axis>
+        <xyz>0 0 1</xyz>
+        <limit>
+          <lower>-0.66322499999999995</lower>
+          <upper>0.66322499999999995</upper>
+          <effort>124.01600000000001</effort>
+          <velocity>12</velocity>
+        </limit>
+        <dynamics>
+          <damping>0.20000000000000001</damping>
+          <friction>0</friction>
+          <spring_reference>0</spring_reference>
+          <spring_stiffness>0</spring_stiffness>
+        </dynamics>
+      </axis>
+    </joint>
+    <link name="ltorso">
+      <pose relative_to="back_bkz">0 0 0 0 0 0</pose>
+      <inertial>
+        <pose>-0.0112984 -3.1536600000000001e-06 0.0746835 0 0 0</pose>
+        <mass>2.4089999999999998</mass>
+        <inertia>
+          <ixx>0.0039091999999999998</ixx>
+          <ixy>-5.0449100000000003e-08</ixy>
+          <ixz>-0.000342157</ixz>
+          <iyy>0.0034169399999999998</iyy>
+          <iyz>4.8711899999999996e-07</iyz>
+          <izz>0.0017449200000000001</izz>
+        </inertia>
+      </inertial>
+      <visual name="ltorso_visual">
+        <pose>0 0 0 0 0 0</pose>
+        <geometry>
+          <mesh>
+            <scale>1 1 1</scale>
+            <uri>model://atlas_description/meshes_v3/ltorso.dae</uri>
+          </mesh>
+        </geometry>
+      </visual>
+    </link>
+    <joint name="back_bky" type="revolute">
+      <pose relative_to="ltorso">0 0 0.16197 0 0 0</pose>
+      <parent>ltorso</parent>
+      <child>mtorso</child>
+      <axis>
+        <xyz>0 1 0</xyz>
+        <limit>
+          <lower>-0.61069099999999998</lower>
+          <upper>0.43842700000000001</upper>
+          <effort>206.84299999999999</effort>
+          <velocity>12</velocity>
+        </limit>
+        <dynamics>
+          <damping>0.10000000000000001</damping>
+          <friction>0</friction>
+          <spring_reference>0</spring_reference>
+          <spring_stiffness>0</spring_stiffness>
+        </dynamics>
+      </axis>
+    </joint>
+    <link name="mtorso">
+      <pose relative_to="back_bky">0 0 0 0 0 0</pose>
+      <inertial>
+        <pose>-0.0081626600000000004 -0.013124500000000001 0.0305974 0 0 0</pose>
+        <mass>0.68999999999999995</mass>
+        <inertia>
+          <ixx>0.00045418100000000001</ixx>
+          <ixy>-6.1076399999999997e-05</ixy>
+          <ixz>3.9400899999999997e-05</ixz>
+          <iyy>0.00048328200000000003</iyy>
+          <iyz>5.27463e-05</iyz>
+          <izz>0.00044421499999999997</izz>
+        </inertia>
+      </inertial>
+      <collision name="mtorso_collision">
+        <pose>0 0 0 1.5707963267949003 0 0</pose>
+        <geometry>
+          <cylinder>
+            <length>0.059999999999999998</length>
+            <radius>0.017000000000000001</radius>
+          </cylinder>
+        </geometry>
+      </collision>
+      <collision name="mtorso_collision_1">
+        <pose>0 0 0.050000000000000003 0 0 0</pose>
+        <geometry>
+          <cylinder>
+            <length>0.080000000000000002</length>
+            <radius>0.02</radius>
+          </cylinder>
+        </geometry>
+      </collision>
+      <visual name="mtorso_visual">
+        <pose>0 0 0 0 0 0</pose>
+        <geometry>
+          <mesh>
+            <scale>1 1 1</scale>
+            <uri>model://atlas_description/meshes_v3/mtorso.dae</uri>
+          </mesh>
+        </geometry>
+      </visual>
+    </link>
+    <joint name="back_bkx" type="revolute">
+      <pose relative_to="mtorso">0 0 0.050000000000000003 0 0 0</pose>
+      <parent>mtorso</parent>
+      <child>utorso</child>
+      <axis>
+        <xyz>1 0 0</xyz>
+        <limit>
+          <lower>-0.69813199999999997</lower>
+          <upper>0.69813199999999997</upper>
+          <effort>200</effort>
+          <velocity>12</velocity>
+        </limit>
+        <dynamics>
+          <damping>0.10000000000000001</damping>
+          <friction>0</friction>
+          <spring_reference>0</spring_reference>
+          <spring_stiffness>0</spring_stiffness>
+        </dynamics>
+      </axis>
+    </joint>
+    <link name="utorso">
+      <pose relative_to="back_bkx">0 0 0 0 0 0</pose>
+      <inertial>
+        <pose>-0.090948138872426226 5.0471256237214909e-05 0.30110581375341727 0 0 0</pose>
+        <mass>52.307000000000002</mass>
+        <inertia>
+          <ixx>1.4845972975943209</ixx>
+          <ixy>0.0033867609133767951</ixy>
+          <ixz>0.32621354825476923</ixz>
+          <iyy>1.5453300013607569</iyy>
+          <iyz>3.9583348309021752e-05</iyz>
+          <izz>1.322835827838603</izz>
+        </inertia>
+      </inertial>
+      <collision name="utorso_collision">
+        <pose>-0.048395000000000001 0 0.20000000000000001 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>0.53017499999999995 0.25 0.34000000000000002</size>
+          </box>
+        </geometry>
+      </collision>
+      <collision name="utorso_collision_1">
+        <pose>-0.20000000000000001 0 0.46000000000000002 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>0.26630599999999999 0.38171899999999997 0.17999999999999999</size>
+          </box>
+        </geometry>
+      </collision>
+      <collision name="utorso_collision_2">
+        <pose>-0.20000000000000001 0 0.57999999999999996 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>0.26630599999999999 0.223 0.090999999999999998</size>
+          </box>
+        </geometry>
+      </collision>
+      <collision name="utorso_collision_3">
+        <pose>0.050000000000000003 0 0.45000000000000001 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>0.40000000000000002 0.29999999999999999 0.17999999999999999</size>
+          </box>
+        </geometry>
+      </collision>
+      <collision name="utorso_collision_4">
+        <pose>0.14999999999999999 0 0.72399999999999998 1.5707 0 0</pose>
+        <geometry>
+          <cylinder>
+            <length>0.10000000000000001</length>
+            <radius>0.0080000000000000002</radius>
+          </cylinder>
+        </geometry>
+      </collision>
+      <collision name="utorso_collision_5">
+        <pose>-0.002 0 0.70999999999999996 1.5707 0 0</pose>
+        <geometry>
+          <cylinder>
+            <length>0.13</length>
+            <radius>0.0080000000000000002</radius>
+          </cylinder>
+        </geometry>
+      </collision>
+      <collision name="utorso_collision_6">
+        <pose>0.02 0.16300000000000001 0.56999999999999995 0.078 1.5707963267948966 0</pose>
+        <geometry>
+          <cylinder>
+            <length>0.40999999999999998</length>
+            <radius>0.0070000000000000001</radius>
+          </cylinder>
+        </geometry>
+      </collision>
+      <collision name="utorso_collision_7">
+        <pose>0.02 -0.16300000000000001 0.56999999999999995 -0.078 1.5707963267948966 0</pose>
+        <geometry>
+          <cylinder>
+            <length>0.40999999999999998</length>
+            <radius>0.0070000000000000001</radius>
+          </cylinder>
+        </geometry>
+      </collision>
+      <visual name="utorso_visual">
+        <pose>0 0 0 0 0 0</pose>
+        <geometry>
+          <mesh>
+            <scale>1 1 1</scale>
+            <uri>model://atlas_description/meshes_v3/utorso.dae</uri>
+          </mesh>
+        </geometry>
+      </visual>
+      <visual name="utorso_visual_1">
+        <pose>0 0 0 0 0 0</pose>
+        <geometry>
+          <mesh>
+            <scale>1 1 1</scale>
+            <uri>model://atlas_description/meshes_v3/utorso_pack.dae</uri>
+          </mesh>
+        </geometry>
+      </visual>
+      <visual name="utorso_fixed_joint_lump__l_situational_awareness_camera_link_visual_2">
+        <pose>0.21640899999999999 0.121799 0.40675899999999998 -1.5707963300000001 5.5511151231257827e-17 1.3089969399999999</pose>
+        <geometry>
+          <box>
+            <size>0.01 0.01 0.01</size>
+          </box>
+        </geometry>
+      </visual>
+      <visual name="utorso_fixed_joint_lump__r_situational_awareness_camera_link_visual_3">
+        <pose>0.21640899999999999 -0.121799 0.40675899999999998 1.5707963300000001 5.5511151231257827e-17 -1.3089969399999999</pose>
+        <geometry>
+          <box>
+            <size>0.01 0.01 0.01</size>
+          </box>
+        </geometry>
+      </visual>
+      <visual name="utorso_fixed_joint_lump__rear_situational_awareness_camera_link_visual_4">
+        <pose>-0.0025999999999999999 0.0264 0.66490000000000005 0 0 3.1415899999999999</pose>
+        <geometry>
+          <box>
+            <size>0.01 0.01 0.01</size>
+          </box>
+        </geometry>
+      </visual>
+    </link>
+    <joint name="l_arm_shy" type="revolute">
+      <pose relative_to="utorso">0.064409999999999995 0.13866000000000001 0.10718 0 0 0</pose>
+      <parent>utorso</parent>
+      <child>l_clav</child>
+      <axis>
+        <xyz>0 0.5 0.86602500000000004</xyz>
+        <limit>
+          <lower>-1.5708</lower>
+          <upper>0.78539800000000004</upper>
+          <effort>212</effort>
+          <velocity>12</velocity>
+        </limit>
+        <dynamics>
+          <damping>0.10000000000000001</damping>
+          <friction>0</friction>
+          <spring_reference>0</spring_reference>
+          <spring_stiffness>0</spring_stiffness>
+        </dynamics>
+      </axis>
+    </joint>
+    <link name="l_clav">
+      <pose relative_to="l_arm_shy">0 0 0 0 0 0</pose>
+      <inertial>
+        <pose>0 0.048000000000000001 0.084000000000000005 0 0 0</pose>
+        <mass>3.4500000000000002</mass>
+        <inertia>
+          <ixx>0.010999999999999999</ixx>
+          <ixy>0</ixy>
+          <ixz>0</ixz>
+          <iyy>0.0089999999999999993</iyy>
+          <iyz>-0.0040000000000000001</iyz>
+          <izz>0.0040000000000000001</izz>
+        </inertia>
+      </inertial>
+      <collision name="l_clav_collision">
+        <pose>0 0.14399999999999999 0.20200000000000001 0 1.5707963267948966 0</pose>
+        <geometry>
+          <cylinder>
+            <length>0.1525</length>
+            <radius>0.044999999999999998</radius>
+          </cylinder>
+        </geometry>
+      </collision>
+      <collision name="l_clav_collision_1">
+        <pose>-0.0050000000000000001 0.074999999999999997 0.13 1.0471999999999999 0 0</pose>
+        <geometry>
+          <box>
+            <size>0.13 0.14999999999999999 0.050000000000000003</size>
+          </box>
+        </geometry>
+      </collision>
+      <collision name="l_clav_collision_2">
+        <pose>0.0030000000000000001 0.044999999999999998 0.16200000000000001 1.0471999999999999 0 0</pose>
+        <geometry>
+          <box>
+            <size>0.044999999999999998 0.029999999999999999 0.040000000000000001</size>
+          </box>
+        </geometry>
+      </collision>
+      <visual name="l_clav_visual">
+        <pose>0 0 0 0 0 0</pose>
+        <geometry>
+          <mesh>
+            <scale>1 1 1</scale>
+            <uri>model://atlas_description/meshes_v3/l_clav.dae</uri>
+          </mesh>
+        </geometry>
+      </visual>
+    </link>
+    <joint name="l_arm_shx" type="revolute">
+      <pose relative_to="l_clav">0 0.14035 0.19608999999999999 0 0 0</pose>
+      <parent>l_clav</parent>
+      <child>l_scap</child>
+      <axis>
+        <xyz>1 0 0</xyz>
+        <limit>
+          <lower>-1.5708</lower>
+          <upper>1.5708</upper>
+          <effort>170</effort>
+          <velocity>12</velocity>
+        </limit>
+        <dynamics>
+          <damping>0.10000000000000001</damping>
+          <friction>0</friction>
+          <spring_reference>0</spring_reference>
+          <spring_stiffness>0</spring_stiffness>
+        </dynamics>
+      </axis>
+    </joint>
+    <link name="l_scap">
+      <pose relative_to="l_arm_shx">0 0 0 0 0 0</pose>
+      <inertial>
+        <pose>0 0 0 0 0 0</pose>
+        <mass>3.012</mass>
+        <inertia>
+          <ixx>0.0031900000000000001</ixx>
+          <ixy>0</ixy>
+          <ixz>0</ixz>
+          <iyy>0.0058300000000000001</iyy>
+          <iyz>0</iyz>
+          <izz>0.0058300000000000001</izz>
+        </inertia>
+      </inertial>
+      <collision name="l_scap_collision">
+        <pose>0.001 0.12651000000000001 0.01521 1.5707963267949003 0 0</pose>
+        <geometry>
+          <cylinder>
+            <length>0.125</length>
+            <radius>0.044999999999999998</radius>
+          </cylinder>
+        </geometry>
+      </collision>
+      <collision name="l_scap_collision_1">
+        <pose>0.001 0.050000000000000003 0.016 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>0.14999999999999999 0.14999999999999999 0.059999999999999998</size>
+          </box>
+        </geometry>
+      </collision>
+      <visual name="l_scap_visual">
+        <pose>0 0 0 0 0 0</pose>
+        <geometry>
+          <mesh>
+            <scale>1 1 1</scale>
+            <uri>model://atlas_description/meshes_v3/l_scap.dae</uri>
+          </mesh>
+        </geometry>
+      </visual>
+    </link>
+    <joint name="l_arm_ely" type="revolute">
+      <pose relative_to="l_scap">0 0.187 0.016 0 0 0</pose>
+      <parent>l_scap</parent>
+      <child>l_uarm</child>
+      <axis>
+        <xyz>0 1 0</xyz>
+        <limit>
+          <lower>0</lower>
+          <upper>3.1415899999999999</upper>
+          <effort>114</effort>
+          <velocity>12</velocity>
+        </limit>
+        <dynamics>
+          <damping>0.10000000000000001</damping>
+          <friction>0</friction>
+          <spring_reference>0</spring_reference>
+          <spring_stiffness>0</spring_stiffness>
+        </dynamics>
+      </axis>
+    </joint>
+    <link name="l_uarm">
+      <pose relative_to="l_arm_ely">0 0 0 0 0 0</pose>
+      <inertial>
+        <pose>0 -0.065000000000000002 0 0 0 0</pose>
+        <mass>3.3879999999999999</mass>
+        <inertia>
+          <ixx>0.0065599999999999999</ixx>
+          <ixy>0</ixy>
+          <ixz>0</ixz>
+          <iyy>0.0035799999999999998</iyy>
+          <iyz>0</iyz>
+          <izz>0.0065599999999999999</izz>
+        </inertia>
+      </inertial>
+      <collision name="l_uarm_collision">
+        <pose>0.001 0.111 0 0 1.5707963267948966 0</pose>
+        <geometry>
+          <cylinder>
+            <length>0.125</length>
+            <radius>0.044999999999999998</radius>
+          </cylinder>
+        </geometry>
+      </collision>
+      <collision name="l_uarm_collision_1">
+        <pose>0.001 0.042999999999999997 0.01 0 1.5707963267948966 0</pose>
+        <geometry>
+          <box>
+            <size>0.040000000000000001 0.070000000000000007 0.13</size>
+          </box>
+        </geometry>
+      </collision>
+      <visual name="l_uarm_visual">
+        <pose>0 0 0 0 0 0</pose>
+        <geometry>
+          <mesh>
+            <scale>1 1 1</scale>
+            <uri>model://atlas_description/meshes_v3/l_uarm.dae</uri>
+          </mesh>
+        </geometry>
+      </visual>
+    </link>
+    <joint name="l_arm_elx" type="revolute">
+      <pose relative_to="l_uarm">0 0.11899999999999999 0.0092099999999999994 0 0 0</pose>
+      <parent>l_uarm</parent>
+      <child>l_larm</child>
+      <axis>
+        <xyz>1 0 0</xyz>
+        <limit>
+          <lower>0</lower>
+          <upper>2.3561899999999998</upper>
+          <effort>114</effort>
+          <velocity>12</velocity>
+        </limit>
+        <dynamics>
+          <damping>0.20000000000000001</damping>
+          <friction>0</friction>
+          <spring_reference>0</spring_reference>
+          <spring_stiffness>0</spring_stiffness>
+        </dynamics>
+      </axis>
+    </joint>
+    <link name="l_larm">
+      <pose relative_to="l_arm_elx">0 0 0 0 0 0</pose>
+      <inertial>
+        <pose>0 0 0 0 0 0</pose>
+        <mass>2.5089999999999999</mass>
+        <inertia>
+          <ixx>0.00265</ixx>
+          <ixy>0</ixy>
+          <ixz>0</ixz>
+          <iyy>0.0044600000000000004</iyy>
+          <iyz>0</iyz>
+          <izz>0.0044600000000000004</izz>
+        </inertia>
+      </inertial>
+      <collision name="l_larm_collision">
+        <pose>0.001 0.127 0 1.5707963267949003 0 0</pose>
+        <geometry>
+          <cylinder>
+            <length>0.125</length>
+            <radius>0.044999999999999998</radius>
+          </cylinder>
+        </geometry>
+      </collision>
+      <collision name="l_larm_collision_1">
+        <pose>0.001 0.050999999999999997 0 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>0.13500000000000001 0.14999999999999999 0.059999999999999998</size>
+          </box>
+        </geometry>
+      </collision>
+      <visual name="l_larm_visual">
+        <pose>0 0 0 0 0 0</pose>
+        <geometry>
+          <mesh>
+            <scale>1 1 1</scale>
+            <uri>model://atlas_description/meshes_v3/l_larm.dae</uri>
+          </mesh>
+        </geometry>
+      </visual>
+    </link>
+    <joint name="l_arm_wry" type="revolute">
+      <pose relative_to="l_larm">0 0.187 -0.0092099999999999994 0 0 0</pose>
+      <parent>l_larm</parent>
+      <child>l_farm</child>
+      <axis>
+        <xyz>0 1 0</xyz>
+        <limit>
+          <lower>0</lower>
+          <upper>3.1415899999999999</upper>
+          <effort>114</effort>
+          <velocity>12</velocity>
+        </limit>
+        <dynamics>
+          <damping>0.10000000000000001</damping>
+          <friction>0</friction>
+          <spring_reference>0</spring_reference>
+          <spring_stiffness>0</spring_stiffness>
+        </dynamics>
+      </axis>
+    </joint>
+    <link name="l_farm">
+      <pose relative_to="l_arm_wry">0 0 0 0 0 0</pose>
+      <inertial>
+        <pose>0 -0.065000000000000002 0 0 0 0</pose>
+        <mass>3.3879999999999999</mass>
+        <inertia>
+          <ixx>0.0065599999999999999</ixx>
+          <ixy>0</ixy>
+          <ixz>0</ixz>
+          <iyy>0.0035799999999999998</iyy>
+          <iyz>0</iyz>
+          <izz>0.0065599999999999999</izz>
+        </inertia>
+      </inertial>
+      <collision name="l_farm_collision">
+        <pose>0 0.13 0.0040000000000000001 0 1.5707963267948966 0</pose>
+        <geometry>
+          <cylinder>
+            <length>0.125</length>
+            <radius>0.044999999999999998</radius>
+          </cylinder>
+        </geometry>
+      </collision>
+      <collision name="l_farm_collision_1">
+        <pose>0.001 0.052999999999999999 -0.002 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>0.13500000000000001 0.10000000000000001 0.044999999999999998</size>
+          </box>
+        </geometry>
+      </collision>
+      <visual name="l_farm_visual">
+        <pose>0 0 0 0 0 0</pose>
+        <geometry>
+          <mesh>
+            <scale>1 1 1</scale>
+            <uri>model://atlas_description/meshes_v3/l_farm.dae</uri>
+          </mesh>
+        </geometry>
+      </visual>
+    </link>
+    <joint name="l_arm_wrx" type="revolute">
+      <pose relative_to="l_farm">0 0.11899999999999999 0.0092099999999999994 0 0 0</pose>
+      <parent>l_farm</parent>
+      <child>l_hand</child>
+      <axis>
+        <xyz>1 0 0</xyz>
+        <limit>
+          <lower>-1.1780999999999999</lower>
+          <upper>1.1780999999999999</upper>
+          <effort>60</effort>
+          <velocity>12</velocity>
+        </limit>
+        <dynamics>
+          <damping>0.10000000000000001</damping>
+          <friction>0</friction>
+          <spring_reference>0</spring_reference>
+          <spring_stiffness>0</spring_stiffness>
+        </dynamics>
+      </axis>
+    </joint>
+    <link name="l_hand">
+      <pose relative_to="l_arm_wrx">0 0 0 0 0 0</pose>
+      <inertial>
+        <pose>0 0 0 0 0 0</pose>
+        <mass>2.5089999999999999</mass>
+        <inertia>
+          <ixx>0.00265</ixx>
+          <ixy>0</ixy>
+          <ixz>0</ixz>
+          <iyy>0.0044600000000000004</iyy>
+          <iyz>0</iyz>
+          <izz>0.0044600000000000004</izz>
+        </inertia>
+      </inertial>
+      <collision name="l_hand_collision">
+        <pose>0.001 0.10000000000000001 0.01 1.5707963267949003 0 0</pose>
+        <geometry>
+          <cylinder>
+            <length>0.050000000000000003</length>
+            <radius>0.029999999999999999</radius>
+          </cylinder>
+        </geometry>
+      </collision>
+      <collision name="l_hand_collision_1">
+        <pose>0.001 0.050000000000000003 0.01 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>0.13 0.089999999999999997 0.070000000000000007</size>
+          </box>
+        </geometry>
+      </collision>
+      <visual name="l_hand_visual">
+        <pose>0 0 0 0 0 0</pose>
+        <geometry>
+          <mesh>
+            <scale>1 1 1</scale>
+            <uri>model://atlas_description/meshes_v3/l_hand.dae</uri>
+          </mesh>
+        </geometry>
+      </visual>
+    </link>
+    <joint name="neck_ry" type="revolute">
+      <pose relative_to="utorso">0.21672 0 0.53795999999999999 0 0 0</pose>
+      <parent>utorso</parent>
+      <child>head</child>
+      <axis>
+        <xyz>0 1 0</xyz>
+        <limit>
+          <lower>-0.60213899999999998</lower>
+          <upper>1.1449400000000001</upper>
+          <effort>5</effort>
+          <velocity>12</velocity>
+        </limit>
+        <dynamics>
+          <damping>0.10000000000000001</damping>
+          <friction>0</friction>
+          <spring_reference>0</spring_reference>
+          <spring_stiffness>0</spring_stiffness>
+        </dynamics>
+      </axis>
+    </joint>
+    <link name="head">
+      <pose relative_to="neck_ry">0 0 0 0 0 0</pose>
+      <inertial>
+        <pose>-0.048099999999999997 0 0.045699999999999998 0 0 0</pose>
+        <mass>3.7509999999999999</mass>
+        <inertia>
+          <ixx>0.010800000000000001</ixx>
+          <ixy>-0.0001</ixy>
+          <ixz>-0.00069999999999999999</ixz>
+          <iyy>0.018200000000000001</iyy>
+          <iyz>-0.00029999999999999997</iyz>
+          <izz>0.010800000000000001</izz>
+        </inertia>
+      </inertial>
+      <collision name="head_collision">
+        <pose>-0.050299999999999997 0 -0.0019499999999999999 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>0.13109999999999999 0.12 0.0591</size>
+          </box>
+        </geometry>
+      </collision>
+      <collision name="head_collision_1">
+        <pose>-0.092999999999999999 0 0.086800000000000002 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>0.046800000000000001 0.12 0.11840000000000001</size>
+          </box>
+        </geometry>
+      </collision>
+      <visual name="head_visual">
+        <pose>0 0 0 0 0 0</pose>
+        <geometry>
+          <mesh>
+            <scale>1 1 1</scale>
+            <uri>model://atlas_description/meshes_v3/head.dae</uri>
+          </mesh>
+        </geometry>
+      </visual>
+    </link>
+    <joint name="r_arm_shy" type="revolute">
+      <pose relative_to="utorso">0.064409999999999995 -0.13866000000000001 0.10718 0 0 0</pose>
+      <parent>utorso</parent>
+      <child>r_clav</child>
+      <axis>
+        <xyz>0 0.5 -0.86602500000000004</xyz>
+        <limit>
+          <lower>-1.5708</lower>
+          <upper>0.78539800000000004</upper>
+          <effort>212</effort>
+          <velocity>12</velocity>
+        </limit>
+        <dynamics>
+          <damping>0.10000000000000001</damping>
+          <friction>0</friction>
+          <spring_reference>0</spring_reference>
+          <spring_stiffness>0</spring_stiffness>
+        </dynamics>
+      </axis>
+    </joint>
+    <link name="r_clav">
+      <pose relative_to="r_arm_shy">0 0 0 0 0 0</pose>
+      <inertial>
+        <pose>0 -0.048000000000000001 0.084000000000000005 0 0 0</pose>
+        <mass>3.4500000000000002</mass>
+        <inertia>
+          <ixx>0.010999999999999999</ixx>
+          <ixy>0</ixy>
+          <ixz>0</ixz>
+          <iyy>0.0089999999999999993</iyy>
+          <iyz>0.0040000000000000001</iyz>
+          <izz>0.0040000000000000001</izz>
+        </inertia>
+      </inertial>
+      <collision name="r_clav_collision">
+        <pose>0 -0.14399999999999999 0.20200000000000001 0 1.5707963267948966 0</pose>
+        <geometry>
+          <cylinder>
+            <length>0.1525</length>
+            <radius>0.044999999999999998</radius>
+          </cylinder>
+        </geometry>
+      </collision>
+      <collision name="r_clav_collision_1">
+        <pose>-0.0050000000000000001 -0.074999999999999997 0.13 -1.0471999999999999 0 0</pose>
+        <geometry>
+          <box>
+            <size>0.13 0.14999999999999999 0.050000000000000003</size>
+          </box>
+        </geometry>
+      </collision>
+      <collision name="r_clav_collision_2">
+        <pose>0.0030000000000000001 -0.044999999999999998 0.16200000000000001 -1.0471999999999999 0 0</pose>
+        <geometry>
+          <box>
+            <size>0.044999999999999998 0.029999999999999999 0.040000000000000001</size>
+          </box>
+        </geometry>
+      </collision>
+      <visual name="r_clav_visual">
+        <pose>0 0 0 0 0 0</pose>
+        <geometry>
+          <mesh>
+            <scale>1 1 1</scale>
+            <uri>model://atlas_description/meshes_v3/r_clav.dae</uri>
+          </mesh>
+        </geometry>
+      </visual>
+    </link>
+    <joint name="r_arm_shx" type="revolute">
+      <pose relative_to="r_clav">0 -0.14035 0.19608999999999999 0 0 0</pose>
+      <parent>r_clav</parent>
+      <child>r_scap</child>
+      <axis>
+        <xyz>1 0 0</xyz>
+        <limit>
+          <lower>-1.5708</lower>
+          <upper>1.5708</upper>
+          <effort>170</effort>
+          <velocity>12</velocity>
+        </limit>
+        <dynamics>
+          <damping>0.10000000000000001</damping>
+          <friction>0</friction>
+          <spring_reference>0</spring_reference>
+          <spring_stiffness>0</spring_stiffness>
+        </dynamics>
+      </axis>
+    </joint>
+    <link name="r_scap">
+      <pose relative_to="r_arm_shx">0 0 0 0 0 0</pose>
+      <inertial>
+        <pose>0 0 0 0 0 0</pose>
+        <mass>3.012</mass>
+        <inertia>
+          <ixx>0.0031900000000000001</ixx>
+          <ixy>0</ixy>
+          <ixz>0</ixz>
+          <iyy>0.0058300000000000001</iyy>
+          <iyz>0</iyz>
+          <izz>0.0058300000000000001</izz>
+        </inertia>
+      </inertial>
+      <collision name="r_scap_collision">
+        <pose>0.001 -0.12651000000000001 0.01521 1.5707963267949003 0 0</pose>
+        <geometry>
+          <cylinder>
+            <length>0.125</length>
+            <radius>0.044999999999999998</radius>
+          </cylinder>
+        </geometry>
+      </collision>
+      <collision name="r_scap_collision_1">
+        <pose>0.001 -0.050000000000000003 0.016 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>0.14999999999999999 0.14999999999999999 0.059999999999999998</size>
+          </box>
+        </geometry>
+      </collision>
+      <visual name="r_scap_visual">
+        <pose>0 0 0 0 0 0</pose>
+        <geometry>
+          <mesh>
+            <scale>1 1 1</scale>
+            <uri>model://atlas_description/meshes_v3/r_scap.dae</uri>
+          </mesh>
+        </geometry>
+      </visual>
+    </link>
+    <joint name="r_arm_ely" type="revolute">
+      <pose relative_to="r_scap">0 -0.187 0.016 0 0 0</pose>
+      <parent>r_scap</parent>
+      <child>r_uarm</child>
+      <axis>
+        <xyz>0 1 0</xyz>
+        <limit>
+          <lower>0</lower>
+          <upper>3.1415899999999999</upper>
+          <effort>114</effort>
+          <velocity>12</velocity>
+        </limit>
+        <dynamics>
+          <damping>0.10000000000000001</damping>
+          <friction>0</friction>
+          <spring_reference>0</spring_reference>
+          <spring_stiffness>0</spring_stiffness>
+        </dynamics>
+      </axis>
+    </joint>
+    <link name="r_uarm">
+      <pose relative_to="r_arm_ely">0 0 0 0 0 0</pose>
+      <inertial>
+        <pose>0 0.065000000000000002 0 0 0 0</pose>
+        <mass>3.3879999999999999</mass>
+        <inertia>
+          <ixx>0.0065599999999999999</ixx>
+          <ixy>0</ixy>
+          <ixz>0</ixz>
+          <iyy>0.0035799999999999998</iyy>
+          <iyz>0</iyz>
+          <izz>0.0065599999999999999</izz>
+        </inertia>
+      </inertial>
+      <collision name="r_uarm_collision">
+        <pose>0.001 -0.111 0 0 1.5707963267948966 0</pose>
+        <geometry>
+          <cylinder>
+            <length>0.125</length>
+            <radius>0.044999999999999998</radius>
+          </cylinder>
+        </geometry>
+      </collision>
+      <collision name="r_uarm_collision_1">
+        <pose>0.001 -0.042999999999999997 0.01 0 1.5707963267948966 0</pose>
+        <geometry>
+          <box>
+            <size>0.040000000000000001 0.070000000000000007 0.13</size>
+          </box>
+        </geometry>
+      </collision>
+      <visual name="r_uarm_visual">
+        <pose>0 0 0 0 0 0</pose>
+        <geometry>
+          <mesh>
+            <scale>1 1 1</scale>
+            <uri>model://atlas_description/meshes_v3/r_uarm.dae</uri>
+          </mesh>
+        </geometry>
+      </visual>
+    </link>
+    <joint name="r_arm_elx" type="revolute">
+      <pose relative_to="r_uarm">0 -0.11899999999999999 0.0092099999999999994 0 0 0</pose>
+      <parent>r_uarm</parent>
+      <child>r_larm</child>
+      <axis>
+        <xyz>1 0 0</xyz>
+        <limit>
+          <lower>-2.3561899999999998</lower>
+          <upper>0</upper>
+          <effort>114</effort>
+          <velocity>12</velocity>
+        </limit>
+        <dynamics>
+          <damping>0.20000000000000001</damping>
+          <friction>0</friction>
+          <spring_reference>0</spring_reference>
+          <spring_stiffness>0</spring_stiffness>
+        </dynamics>
+      </axis>
+    </joint>
+    <link name="r_larm">
+      <pose relative_to="r_arm_elx">0 0 0 0 0 0</pose>
+      <inertial>
+        <pose>0 0 0 0 0 0</pose>
+        <mass>2.5089999999999999</mass>
+        <inertia>
+          <ixx>0.00265</ixx>
+          <ixy>0</ixy>
+          <ixz>0</ixz>
+          <iyy>0.0044600000000000004</iyy>
+          <iyz>0</iyz>
+          <izz>0.0044600000000000004</izz>
+        </inertia>
+      </inertial>
+      <collision name="r_larm_collision">
+        <pose>0.001 -0.127 0 1.5707963267949003 0 0</pose>
+        <geometry>
+          <cylinder>
+            <length>0.125</length>
+            <radius>0.044999999999999998</radius>
+          </cylinder>
+        </geometry>
+      </collision>
+      <collision name="r_larm_collision_1">
+        <pose>0.001 -0.050999999999999997 0 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>0.13500000000000001 0.14999999999999999 0.059999999999999998</size>
+          </box>
+        </geometry>
+      </collision>
+      <visual name="r_larm_visual">
+        <pose>0 0 0 0 0 0</pose>
+        <geometry>
+          <mesh>
+            <scale>1 1 1</scale>
+            <uri>model://atlas_description/meshes_v3/r_larm.dae</uri>
+          </mesh>
+        </geometry>
+      </visual>
+    </link>
+    <joint name="r_arm_wry" type="revolute">
+      <pose relative_to="r_larm">0 -0.187 -0.0092099999999999994 0 0 0</pose>
+      <parent>r_larm</parent>
+      <child>r_farm</child>
+      <axis>
+        <xyz>0 1 0</xyz>
+        <limit>
+          <lower>0</lower>
+          <upper>3.1415899999999999</upper>
+          <effort>114</effort>
+          <velocity>12</velocity>
+        </limit>
+        <dynamics>
+          <damping>0.10000000000000001</damping>
+          <friction>0</friction>
+          <spring_reference>0</spring_reference>
+          <spring_stiffness>0</spring_stiffness>
+        </dynamics>
+      </axis>
+    </joint>
+    <link name="r_farm">
+      <pose relative_to="r_arm_wry">0 0 0 0 0 0</pose>
+      <inertial>
+        <pose>0 0.065000000000000002 0 0 0 0</pose>
+        <mass>3.3879999999999999</mass>
+        <inertia>
+          <ixx>0.0065599999999999999</ixx>
+          <ixy>0</ixy>
+          <ixz>0</ixz>
+          <iyy>0.0035799999999999998</iyy>
+          <iyz>0</iyz>
+          <izz>0.0065599999999999999</izz>
+        </inertia>
+      </inertial>
+      <collision name="r_farm_collision">
+        <pose>0 -0.13 0.0040000000000000001 0 1.5707963267948966 0</pose>
+        <geometry>
+          <cylinder>
+            <length>0.125</length>
+            <radius>0.044999999999999998</radius>
+          </cylinder>
+        </geometry>
+      </collision>
+      <collision name="r_farm_collision_1">
+        <pose>0.001 -0.052999999999999999 -0.002 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>0.13500000000000001 0.10000000000000001 0.044999999999999998</size>
+          </box>
+        </geometry>
+      </collision>
+      <visual name="r_farm_visual">
+        <pose>0 0 0 0 0 0</pose>
+        <geometry>
+          <mesh>
+            <scale>1 1 1</scale>
+            <uri>model://atlas_description/meshes_v3/r_farm.dae</uri>
+          </mesh>
+        </geometry>
+      </visual>
+    </link>
+    <joint name="r_arm_wrx" type="revolute">
+      <pose relative_to="r_farm">0 -0.11899999999999999 0.0092099999999999994 0 0 0</pose>
+      <parent>r_farm</parent>
+      <child>r_hand</child>
+      <axis>
+        <xyz>1 0 0</xyz>
+        <limit>
+          <lower>-1.1780999999999999</lower>
+          <upper>1.1780999999999999</upper>
+          <effort>60</effort>
+          <velocity>12</velocity>
+        </limit>
+        <dynamics>
+          <damping>0.10000000000000001</damping>
+          <friction>0</friction>
+          <spring_reference>0</spring_reference>
+          <spring_stiffness>0</spring_stiffness>
+        </dynamics>
+      </axis>
+    </joint>
+    <link name="r_hand">
+      <pose relative_to="r_arm_wrx">0 0 0 0 0 0</pose>
+      <inertial>
+        <pose>0 0 0 0 0 0</pose>
+        <mass>2.5089999999999999</mass>
+        <inertia>
+          <ixx>0.00265</ixx>
+          <ixy>0</ixy>
+          <ixz>0</ixz>
+          <iyy>0.0044600000000000004</iyy>
+          <iyz>0</iyz>
+          <izz>0.0044600000000000004</izz>
+        </inertia>
+      </inertial>
+      <collision name="r_hand_collision">
+        <pose>0.001 -0.10000000000000001 0.01 1.5707963267949003 0 0</pose>
+        <geometry>
+          <cylinder>
+            <length>0.050000000000000003</length>
+            <radius>0.029999999999999999</radius>
+          </cylinder>
+        </geometry>
+      </collision>
+      <collision name="r_hand_collision_1">
+        <pose>0.001 -0.050000000000000003 0.01 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>0.13 0.089999999999999997 0.070000000000000007</size>
+          </box>
+        </geometry>
+      </collision>
+      <visual name="r_hand_visual">
+        <pose>0 0 0 0 0 0</pose>
+        <geometry>
+          <mesh>
+            <scale>1 1 1</scale>
+            <uri>model://atlas_description/meshes_v3/r_hand.dae</uri>
+          </mesh>
+        </geometry>
+      </visual>
+    </link>
+    <joint name="l_leg_hpz" type="revolute">
+      <pose relative_to="pelvis">0 0.088999999999999996 0 0 0 0</pose>
+      <parent>pelvis</parent>
+      <child>l_uglut</child>
+      <axis>
+        <xyz>0 0 1</xyz>
+        <limit>
+          <lower>-0.17453299999999999</lower>
+          <upper>1.22173</upper>
+          <effort>110</effort>
+          <velocity>12</velocity>
+        </limit>
+        <dynamics>
+          <damping>0.10000000000000001</damping>
+          <friction>0</friction>
+          <spring_reference>0</spring_reference>
+          <spring_stiffness>0</spring_stiffness>
+        </dynamics>
+      </axis>
+    </joint>
+    <link name="l_uglut">
+      <pose relative_to="l_leg_hpz">0 0 0 0 0 0</pose>
+      <inertial>
+        <pose>0.0052926199999999996 -0.0034473199999999998 0.0031304599999999998 0 0 0</pose>
+        <mass>0.64800000000000002</mass>
+        <inertia>
+          <ixx>0.00074275999999999997</ixx>
+          <ixy>-3.7960700000000002e-08</ixy>
+          <ixz>-2.7954899999999999e-05</ixz>
+          <iyy>0.00068817900000000003</iyy>
+          <iyz>-3.2735000000000002e-08</iyz>
+          <izz>0.00041241999999999998</izz>
+        </inertia>
+      </inertial>
+      <collision name="l_uglut_collision">
+        <pose>0 0 0 0 1.5707963267948966 0</pose>
+        <geometry>
+          <cylinder>
+            <length>0.078395999999999993</length>
+            <radius>0.019095999999999998</radius>
+          </cylinder>
+        </geometry>
+      </collision>
+      <collision name="l_uglut_collision_1">
+        <pose>0 0 0 0 0 0</pose>
+        <geometry>
+          <cylinder>
+            <length>0.080841999999999997</length>
+            <radius>0.019841000000000001</radius>
+          </cylinder>
+        </geometry>
+      </collision>
+      <visual name="l_uglut_visual">
+        <pose>0 0 0 0 0 0</pose>
+        <geometry>
+          <mesh>
+            <scale>1 1 1</scale>
+            <uri>model://atlas_description/meshes_v3/l_uglut.dae</uri>
+          </mesh>
+        </geometry>
+      </visual>
+    </link>
+    <joint name="l_leg_hpx" type="revolute">
+      <pose relative_to="l_uglut">0 0 0 0 0 0</pose>
+      <parent>l_uglut</parent>
+      <child>l_lglut</child>
+      <axis>
+        <xyz>1 0 0</xyz>
+        <limit>
+          <lower>-0.52359900000000004</lower>
+          <upper>0.52359900000000004</upper>
+          <effort>180</effort>
+          <velocity>12</velocity>
+        </limit>
+        <dynamics>
+          <damping>0.10000000000000001</damping>
+          <friction>0</friction>
+          <spring_reference>0</spring_reference>
+          <spring_stiffness>0</spring_stiffness>
+        </dynamics>
+      </axis>
+    </joint>
+    <link name="l_lglut">
+      <pose relative_to="l_leg_hpx">0 0 0 0 0 0</pose>
+      <inertial>
+        <pose>0.0133341 0.017048399999999998 -0.031205199999999999 0 0 0</pose>
+        <mass>0.86599999999999999</mass>
+        <inertia>
+          <ixx>0.00069132600000000003</ixx>
+          <ixy>-2.24344e-05</ixy>
+          <ixz>2.5050799999999998e-06</ixz>
+          <iyy>0.00126856</iyy>
+          <iyz>0.00013786199999999999</iyz>
+          <izz>0.0010648700000000001</izz>
+        </inertia>
+      </inertial>
+      <collision name="l_lglut_collision">
+        <pose>0.050000000000000003 0.022488000000000001 -0.050000000000000003 1.5707963267949003 0 0</pose>
+        <geometry>
+          <cylinder>
+            <length>0.060305999999999998</length>
+            <radius>0.020096869999999999</radius>
+          </cylinder>
+        </geometry>
+      </collision>
+      <collision name="l_lglut_collision_1">
+        <pose>0.0115 0 0 0 1.5707963267948966 0</pose>
+        <geometry>
+          <cylinder>
+            <length>0.14399999999999999</length>
+            <radius>0.02</radius>
+          </cylinder>
+        </geometry>
+      </collision>
+      <visual name="l_lglut_visual">
+        <pose>0 0 0 0 0 0</pose>
+        <geometry>
+          <mesh>
+            <scale>1 1 1</scale>
+            <uri>model://atlas_description/meshes_v3/l_lglut.dae</uri>
+          </mesh>
+        </geometry>
+      </visual>
+    </link>
+    <joint name="l_leg_hpy" type="revolute">
+      <pose relative_to="l_lglut">0.050000000000000003 0 -0.050000000000000003 0 0 0</pose>
+      <parent>l_lglut</parent>
+      <child>l_uleg</child>
+      <axis>
+        <xyz>0 1 0</xyz>
+        <limit>
+          <lower>-1.72072</lower>
+          <upper>0.52482099999999998</upper>
+          <effort>260</effort>
+          <velocity>12</velocity>
+        </limit>
+        <dynamics>
+          <damping>0.20000000000000001</damping>
+          <friction>0</friction>
+          <spring_reference>0</spring_reference>
+          <spring_stiffness>0</spring_stiffness>
+        </dynamics>
+      </axis>
+    </joint>
+    <link name="l_uleg">
+      <pose relative_to="l_leg_hpy">0 0 0 0 0 0</pose>
+      <inertial>
+        <pose>0 0 -0.20999999999999999 0 0 0</pose>
+        <mass>9.2089999999999996</mass>
+        <inertia>
+          <ixx>0.089999999999999997</ixx>
+          <ixy>0</ixy>
+          <ixz>0</ixz>
+          <iyy>0.089999999999999997</iyy>
+          <iyz>0</iyz>
+          <izz>0.02</izz>
+        </inertia>
+      </inertial>
+      <collision name="l_uleg_collision">
+        <pose>-0.017899999999999999 0.02085 -0.13 0 0 0</pose>
+        <geometry>
+          <cylinder>
+            <length>0.10000000000000001</length>
+            <radius>0.10000000000000001</radius>
+          </cylinder>
+        </geometry>
+      </collision>
+      <collision name="l_uleg_collision_1">
+        <pose>-0.029999999999999999 0.01 -0.23000000000000001 0 -0.30000000000000021 0</pose>
+        <geometry>
+          <cylinder>
+            <length>0.14999999999999999</length>
+            <radius>0.070000000000000007</radius>
+          </cylinder>
+        </geometry>
+      </collision>
+      <collision name="l_uleg_collision_2">
+        <pose>-0.0050000000000000001 0.01 -0.23000000000000001 0 0.30000000000000021 0</pose>
+        <geometry>
+          <cylinder>
+            <length>0.14999999999999999</length>
+            <radius>0.070000000000000007</radius>
+          </cylinder>
+        </geometry>
+      </collision>
+      <collision name="l_uleg_collision_3">
+        <pose>-0.02 0.029999999999999999 -0.23000000000000001 -0.25 0 0</pose>
+        <geometry>
+          <cylinder>
+            <length>0.14999999999999999</length>
+            <radius>0.070000000000000007</radius>
+          </cylinder>
+        </geometry>
+      </collision>
+      <collision name="l_uleg_collision_4">
+        <pose>0.0050000000000000001 0.029999999999999999 -0.26000000000000001 -0.14999999999999997 0.13000000000000003 3.4989716465965377e-18</pose>
+        <geometry>
+          <cylinder>
+            <length>0.14999999999999999</length>
+            <radius>0.070000000000000007</radius>
+          </cylinder>
+        </geometry>
+      </collision>
+      <collision name="l_uleg_collision_5">
+        <pose>-0.0050000000000000001 -0.023 -0.058000000000000003 -0.052000000000000005 0 0</pose>
+        <geometry>
+          <box>
+            <size>0.070000000000000007 0.016 0.14999999999999999</size>
+          </box>
+        </geometry>
+      </collision>
+      <collision name="l_uleg_collision_6">
+        <pose>-0.014999999999999999 0.078 -0.055 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>0.070000000000000007 0.037999999999999999 0.14999999999999999</size>
+          </box>
+        </geometry>
+      </collision>
+      <visual name="l_uleg_visual">
+        <pose>0 0 0 0 0 0</pose>
+        <geometry>
+          <mesh>
+            <scale>1 1 1</scale>
+            <uri>model://atlas_description/meshes_v3/l_uleg.dae</uri>
+          </mesh>
+        </geometry>
+      </visual>
+    </link>
+    <joint name="l_leg_kny" type="revolute">
+      <pose relative_to="l_uleg">-0.050000000000000003 0 -0.374 0 0 0</pose>
+      <parent>l_uleg</parent>
+      <child>l_lleg</child>
+      <axis>
+        <xyz>0 1 0</xyz>
+        <limit>
+          <lower>0</lower>
+          <upper>2.3856899999999999</upper>
+          <effort>220</effort>
+          <velocity>12</velocity>
+        </limit>
+        <dynamics>
+          <damping>0.20000000000000001</damping>
+          <friction>0</friction>
+          <spring_reference>0</spring_reference>
+          <spring_stiffness>0</spring_stiffness>
+        </dynamics>
+      </axis>
+    </joint>
+    <link name="l_lleg">
+      <pose relative_to="l_leg_kny">0 0 0 0 0 0</pose>
+      <inertial>
+        <pose>0.001 0 -0.187 0 0 0</pose>
+        <mass>5.4790000000000001</mass>
+        <inertia>
+          <ixx>0.076999999999999999</ixx>
+          <ixy>0</ixy>
+          <ixz>-0.0030000000000000001</ixz>
+          <iyy>0.075999999999999998</iyy>
+          <iyz>0</iyz>
+          <izz>0.01</izz>
+        </inertia>
+      </inertial>
+      <collision name="l_lleg_collision">
+        <pose>0.02 0.0029499999999999999 -0.17999999999999999 0 0.10000000000000001 0</pose>
+        <geometry>
+          <cylinder>
+            <length>0.40000000000000002</length>
+            <radius>0.070000000000000007</radius>
+          </cylinder>
+        </geometry>
+      </collision>
+      <visual name="l_lleg_visual">
+        <pose>0 0 0 0 0 0</pose>
+        <geometry>
+          <mesh>
+            <scale>1 1 1</scale>
+            <uri>model://atlas_description/meshes_v3/l_lleg.dae</uri>
+          </mesh>
+        </geometry>
+      </visual>
+    </link>
+    <joint name="l_leg_aky" type="revolute">
+      <pose relative_to="l_lleg">0 0 -0.42199999999999999 0 0 0</pose>
+      <parent>l_lleg</parent>
+      <child>l_talus</child>
+      <axis>
+        <xyz>0 1 0</xyz>
+        <limit>
+          <lower>-1</lower>
+          <upper>0.69999999999999996</upper>
+          <effort>700</effort>
+          <velocity>12</velocity>
+        </limit>
+        <dynamics>
+          <damping>0.10000000000000001</damping>
+          <friction>0</friction>
+          <spring_reference>0</spring_reference>
+          <spring_stiffness>0</spring_stiffness>
+        </dynamics>
+      </axis>
+    </joint>
+    <link name="l_talus">
+      <pose relative_to="l_leg_aky">0 0 0 0 0 0</pose>
+      <inertial>
+        <pose>0 0 0 0 0 0</pose>
+        <mass>0.125</mass>
+        <inertia>
+          <ixx>1.01674e-05</ixx>
+          <ixy>0</ixy>
+          <ixz>0</ixz>
+          <iyy>8.4277500000000008e-06</iyy>
+          <iyz>0</iyz>
+          <izz>1.3010099999999999e-05</izz>
+        </inertia>
+      </inertial>
+      <collision name="l_talus_collision">
+        <pose>0 0 0 0 1.5707963267948966 0</pose>
+        <geometry>
+          <cylinder>
+            <length>0.029541999999999999</length>
+            <radius>0.010181000000000001</radius>
+          </cylinder>
+        </geometry>
+      </collision>
+      <collision name="l_talus_collision_1">
+        <pose>0 0 0 1.5707963267949003 0 0</pose>
+        <geometry>
+          <cylinder>
+            <length>0.010059</length>
+            <radius>0.010348</radius>
+          </cylinder>
+        </geometry>
+      </collision>
+      <visual name="l_talus_visual">
+        <pose>0 0 0 0 0 0</pose>
+        <geometry>
+          <mesh>
+            <scale>1 1 1</scale>
+            <uri>model://atlas_description/meshes_v3/l_talus.dae</uri>
+          </mesh>
+        </geometry>
+      </visual>
+    </link>
+    <joint name="l_leg_akx" type="revolute">
+      <pose relative_to="l_talus">0 0 0 0 0 0</pose>
+      <parent>l_talus</parent>
+      <child>l_foot</child>
+      <axis>
+        <xyz>1 0 0</xyz>
+        <limit>
+          <lower>-0.80000000000000004</lower>
+          <upper>0.80000000000000004</upper>
+          <effort>90</effort>
+          <velocity>12</velocity>
+        </limit>
+        <dynamics>
+          <damping>0.10000000000000001</damping>
+          <friction>0</friction>
+          <spring_reference>0</spring_reference>
+          <spring_stiffness>0</spring_stiffness>
+        </dynamics>
+      </axis>
+    </joint>
+    <link name="l_foot">
+      <pose relative_to="l_leg_akx">0 0 0 0 0 0</pose>
+      <inertial>
+        <pose>0.027 0 -0.067000000000000004 0 0 0</pose>
+        <mass>2.0499999999999998</mass>
+        <inertia>
+          <ixx>0.002</ixx>
+          <ixy>0</ixy>
+          <ixz>0</ixz>
+          <iyy>0.0070000000000000001</iyy>
+          <iyz>0</iyz>
+          <izz>0.0080000000000000002</izz>
+        </inertia>
+      </inertial>
+      <collision name="l_foot_collision">
+        <pose>0.048000000000000001 0 -0.056119000000000002 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>0.26000000000000001 0.124887 0.050000000000000003</size>
+          </box>
+        </geometry>
+      </collision>
+      <visual name="l_foot_visual">
+        <pose>0 0 0 0 0 0</pose>
+        <geometry>
+          <mesh>
+            <scale>1 1 1</scale>
+            <uri>model://atlas_description/meshes_v3/l_foot.dae</uri>
+          </mesh>
+        </geometry>
+      </visual>
+    </link>
+    <joint name="r_leg_hpz" type="revolute">
+      <pose relative_to="pelvis">0 -0.088999999999999996 0 0 0 0</pose>
+      <parent>pelvis</parent>
+      <child>r_uglut</child>
+      <axis>
+        <xyz>0 0 1</xyz>
+        <limit>
+          <lower>-1.22173</lower>
+          <upper>0.17453299999999999</upper>
+          <effort>110</effort>
+          <velocity>12</velocity>
+        </limit>
+        <dynamics>
+          <damping>0.10000000000000001</damping>
+          <friction>0</friction>
+          <spring_reference>0</spring_reference>
+          <spring_stiffness>0</spring_stiffness>
+        </dynamics>
+      </axis>
+    </joint>
+    <link name="r_uglut">
+      <pose relative_to="r_leg_hpz">0 0 0 0 0 0</pose>
+      <inertial>
+        <pose>0.0052926199999999996 0.0034473199999999998 0.0031304599999999998 0 0 0</pose>
+        <mass>0.64800000000000002</mass>
+        <inertia>
+          <ixx>0.00074275999999999997</ixx>
+          <ixy>3.7960700000000002e-08</ixy>
+          <ixz>-2.7954899999999999e-05</ixz>
+          <iyy>0.00068817900000000003</iyy>
+          <iyz>3.2735000000000002e-08</iyz>
+          <izz>0.00041241999999999998</izz>
+        </inertia>
+      </inertial>
+      <collision name="r_uglut_collision">
+        <pose>0 0 0 0 1.5707963267948966 0</pose>
+        <geometry>
+          <cylinder>
+            <length>0.078395999999999993</length>
+            <radius>0.019095999999999998</radius>
+          </cylinder>
+        </geometry>
+      </collision>
+      <collision name="r_uglut_collision_1">
+        <pose>0 0 0 0 0 0</pose>
+        <geometry>
+          <cylinder>
+            <length>0.080841999999999997</length>
+            <radius>0.019841000000000001</radius>
+          </cylinder>
+        </geometry>
+      </collision>
+      <visual name="r_uglut_visual">
+        <pose>0 0 0 0 0 0</pose>
+        <geometry>
+          <mesh>
+            <scale>1 1 1</scale>
+            <uri>model://atlas_description/meshes_v3/r_uglut.dae</uri>
+          </mesh>
+        </geometry>
+      </visual>
+    </link>
+    <joint name="r_leg_hpx" type="revolute">
+      <pose relative_to="r_uglut">0 0 0 0 0 0</pose>
+      <parent>r_uglut</parent>
+      <child>r_lglut</child>
+      <axis>
+        <xyz>1 0 0</xyz>
+        <limit>
+          <lower>-0.52359900000000004</lower>
+          <upper>0.52359900000000004</upper>
+          <effort>180</effort>
+          <velocity>12</velocity>
+        </limit>
+        <dynamics>
+          <damping>0.10000000000000001</damping>
+          <friction>0</friction>
+          <spring_reference>0</spring_reference>
+          <spring_stiffness>0</spring_stiffness>
+        </dynamics>
+      </axis>
+    </joint>
+    <link name="r_lglut">
+      <pose relative_to="r_leg_hpx">0 0 0 0 0 0</pose>
+      <inertial>
+        <pose>0.0133341 -0.017048399999999998 -0.031205199999999999 0 0 0</pose>
+        <mass>0.86599999999999999</mass>
+        <inertia>
+          <ixx>0.00069132600000000003</ixx>
+          <ixy>2.24344e-05</ixy>
+          <ixz>2.5050799999999998e-06</ixz>
+          <iyy>0.00126856</iyy>
+          <iyz>-0.00013786199999999999</iyz>
+          <izz>0.0010648700000000001</izz>
+        </inertia>
+      </inertial>
+      <collision name="r_lglut_collision">
+        <pose>0.050000000000000003 -0.022488000000000001 -0.050000000000000003 1.5707963267949003 0 0</pose>
+        <geometry>
+          <cylinder>
+            <length>0.060305999999999998</length>
+            <radius>0.020096869999999999</radius>
+          </cylinder>
+        </geometry>
+      </collision>
+      <collision name="r_lglut_collision_1">
+        <pose>0.010500000000000001 0 0 0 1.5707963267948966 0</pose>
+        <geometry>
+          <cylinder>
+            <length>0.14199999999999999</length>
+            <radius>0.02</radius>
+          </cylinder>
+        </geometry>
+      </collision>
+      <visual name="r_lglut_visual">
+        <pose>0.01 0 0 0 0 0</pose>
+        <geometry>
+          <mesh>
+            <scale>1 1 1</scale>
+            <uri>model://atlas_description/meshes_v3/r_lglut.dae</uri>
+          </mesh>
+        </geometry>
+      </visual>
+    </link>
+    <joint name="r_leg_hpy" type="revolute">
+      <pose relative_to="r_lglut">0.050000000000000003 0 -0.050000000000000003 0 0 0</pose>
+      <parent>r_lglut</parent>
+      <child>r_uleg</child>
+      <axis>
+        <xyz>0 1 0</xyz>
+        <limit>
+          <lower>-1.72072</lower>
+          <upper>0.52482099999999998</upper>
+          <effort>260</effort>
+          <velocity>12</velocity>
+        </limit>
+        <dynamics>
+          <damping>0.20000000000000001</damping>
+          <friction>0</friction>
+          <spring_reference>0</spring_reference>
+          <spring_stiffness>0</spring_stiffness>
+        </dynamics>
+      </axis>
+    </joint>
+    <link name="r_uleg">
+      <pose relative_to="r_leg_hpy">0 0 0 0 0 0</pose>
+      <inertial>
+        <pose>0 0 -0.20999999999999999 0 0 0</pose>
+        <mass>9.2089999999999996</mass>
+        <inertia>
+          <ixx>0.089999999999999997</ixx>
+          <ixy>0</ixy>
+          <ixz>0</ixz>
+          <iyy>0.089999999999999997</iyy>
+          <iyz>0</iyz>
+          <izz>0.02</izz>
+        </inertia>
+      </inertial>
+      <collision name="r_uleg_collision">
+        <pose>-0.017899999999999999 -0.02085 -0.13 0 0 0</pose>
+        <geometry>
+          <cylinder>
+            <length>0.10000000000000001</length>
+            <radius>0.10000000000000001</radius>
+          </cylinder>
+        </geometry>
+      </collision>
+      <collision name="r_uleg_collision_1">
+        <pose>-0.029999999999999999 -0.01 -0.23000000000000001 0 -0.30000000000000021 0</pose>
+        <geometry>
+          <cylinder>
+            <length>0.14999999999999999</length>
+            <radius>0.070000000000000007</radius>
+          </cylinder>
+        </geometry>
+      </collision>
+      <collision name="r_uleg_collision_2">
+        <pose>-0.0050000000000000001 -0.01 -0.23000000000000001 0 0.30000000000000021 0</pose>
+        <geometry>
+          <cylinder>
+            <length>0.14999999999999999</length>
+            <radius>0.070000000000000007</radius>
+          </cylinder>
+        </geometry>
+      </collision>
+      <collision name="r_uleg_collision_3">
+        <pose>-0.02 -0.029999999999999999 -0.23000000000000001 0.25 0 0</pose>
+        <geometry>
+          <cylinder>
+            <length>0.14999999999999999</length>
+            <radius>0.070000000000000007</radius>
+          </cylinder>
+        </geometry>
+      </collision>
+      <collision name="r_uleg_collision_4">
+        <pose>0.0050000000000000001 -0.029999999999999999 -0.26000000000000001 0.14999999999999997 0.13000000000000003 -3.4989716465965377e-18</pose>
+        <geometry>
+          <cylinder>
+            <length>0.14999999999999999</length>
+            <radius>0.070000000000000007</radius>
+          </cylinder>
+        </geometry>
+      </collision>
+      <collision name="r_uleg_collision_5">
+        <pose>-0.0050000000000000001 0.023 -0.058000000000000003 0.052000000000000005 0 0</pose>
+        <geometry>
+          <box>
+            <size>0.070000000000000007 0.016 0.14999999999999999</size>
+          </box>
+        </geometry>
+      </collision>
+      <collision name="r_uleg_collision_6">
+        <pose>-0.014999999999999999 -0.078 -0.055 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>0.070000000000000007 0.037999999999999999 0.14999999999999999</size>
+          </box>
+        </geometry>
+      </collision>
+      <visual name="r_uleg_visual">
+        <pose>0 0 0 0 0 0</pose>
+        <geometry>
+          <mesh>
+            <scale>1 1 1</scale>
+            <uri>model://atlas_description/meshes_v3/r_uleg.dae</uri>
+          </mesh>
+        </geometry>
+      </visual>
+    </link>
+    <joint name="r_leg_kny" type="revolute">
+      <pose relative_to="r_uleg">-0.050000000000000003 0 -0.374 0 0 0</pose>
+      <parent>r_uleg</parent>
+      <child>r_lleg</child>
+      <axis>
+        <xyz>0 1 0</xyz>
+        <limit>
+          <lower>0</lower>
+          <upper>2.3856899999999999</upper>
+          <effort>220</effort>
+          <velocity>12</velocity>
+        </limit>
+        <dynamics>
+          <damping>0.20000000000000001</damping>
+          <friction>0</friction>
+          <spring_reference>0</spring_reference>
+          <spring_stiffness>0</spring_stiffness>
+        </dynamics>
+      </axis>
+    </joint>
+    <link name="r_lleg">
+      <pose relative_to="r_leg_kny">0 0 0 0 0 0</pose>
+      <inertial>
+        <pose>0.001 0 -0.187 0 0 0</pose>
+        <mass>5.4790000000000001</mass>
+        <inertia>
+          <ixx>0.076999999999999999</ixx>
+          <ixy>0</ixy>
+          <ixz>-0.0030000000000000001</ixz>
+          <iyy>0.075999999999999998</iyy>
+          <iyz>0</iyz>
+          <izz>0.01</izz>
+        </inertia>
+      </inertial>
+      <collision name="r_lleg_collision">
+        <pose>0.02 -0.0029499999999999999 -0.17999999999999999 0 0.10000000000000001 0</pose>
+        <geometry>
+          <cylinder>
+            <length>0.40000000000000002</length>
+            <radius>0.070000000000000007</radius>
+          </cylinder>
+        </geometry>
+      </collision>
+      <visual name="r_lleg_visual">
+        <pose>0 0 0 0 0 0</pose>
+        <geometry>
+          <mesh>
+            <scale>1 1 1</scale>
+            <uri>model://atlas_description/meshes_v3/r_lleg.dae</uri>
+          </mesh>
+        </geometry>
+      </visual>
+    </link>
+    <joint name="r_leg_aky" type="revolute">
+      <pose relative_to="r_lleg">0 0 -0.42199999999999999 0 0 0</pose>
+      <parent>r_lleg</parent>
+      <child>r_talus</child>
+      <axis>
+        <xyz>0 1 0</xyz>
+        <limit>
+          <lower>-1</lower>
+          <upper>0.69999999999999996</upper>
+          <effort>700</effort>
+          <velocity>12</velocity>
+        </limit>
+        <dynamics>
+          <damping>0.10000000000000001</damping>
+          <friction>0</friction>
+          <spring_reference>0</spring_reference>
+          <spring_stiffness>0</spring_stiffness>
+        </dynamics>
+      </axis>
+    </joint>
+    <link name="r_talus">
+      <pose relative_to="r_leg_aky">0 0 0 0 0 0</pose>
+      <inertial>
+        <pose>0 0 0 0 0 0</pose>
+        <mass>0.125</mass>
+        <inertia>
+          <ixx>1.01674e-05</ixx>
+          <ixy>0</ixy>
+          <ixz>0</ixz>
+          <iyy>8.4277500000000008e-06</iyy>
+          <iyz>0</iyz>
+          <izz>1.3010099999999999e-05</izz>
+        </inertia>
+      </inertial>
+      <collision name="r_talus_collision">
+        <pose>0 0 0 0 1.5707963267948966 0</pose>
+        <geometry>
+          <cylinder>
+            <length>0.029541999999999999</length>
+            <radius>0.010181000000000001</radius>
+          </cylinder>
+        </geometry>
+      </collision>
+      <collision name="r_talus_collision_1">
+        <pose>0 0 0 1.5707963267949003 0 0</pose>
+        <geometry>
+          <cylinder>
+            <length>0.010059</length>
+            <radius>0.010348</radius>
+          </cylinder>
+        </geometry>
+      </collision>
+      <visual name="r_talus_visual">
+        <pose>0 0 0 0 0 0</pose>
+        <geometry>
+          <mesh>
+            <scale>1 1 1</scale>
+            <uri>model://atlas_description/meshes_v3/r_talus.dae</uri>
+          </mesh>
+        </geometry>
+      </visual>
+    </link>
+    <joint name="r_leg_akx" type="revolute">
+      <pose relative_to="r_talus">0 0 0 0 0 0</pose>
+      <parent>r_talus</parent>
+      <child>r_foot</child>
+      <axis>
+        <xyz>1 0 0</xyz>
+        <limit>
+          <lower>-0.80000000000000004</lower>
+          <upper>0.80000000000000004</upper>
+          <effort>90</effort>
+          <velocity>12</velocity>
+        </limit>
+        <dynamics>
+          <damping>0.10000000000000001</damping>
+          <friction>0</friction>
+          <spring_reference>0</spring_reference>
+          <spring_stiffness>0</spring_stiffness>
+        </dynamics>
+      </axis>
+    </joint>
+    <link name="r_foot">
+      <pose relative_to="r_leg_akx">0 0 0 0 0 0</pose>
+      <inertial>
+        <pose>0.027 0 -0.067000000000000004 0 0 0</pose>
+        <mass>2.0499999999999998</mass>
+        <inertia>
+          <ixx>0.002</ixx>
+          <ixy>0</ixy>
+          <ixz>0</ixz>
+          <iyy>0.0070000000000000001</iyy>
+          <iyz>0</iyz>
+          <izz>0.0080000000000000002</izz>
+        </inertia>
+      </inertial>
+      <collision name="r_foot_collision">
+        <pose>0.048000000000000001 0 -0.056119000000000002 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>0.26000000000000001 0.124887 0.050000000000000003</size>
+          </box>
+        </geometry>
+      </collision>
+      <visual name="r_foot_visual">
+        <pose>0 0 0 0 0 0</pose>
+        <geometry>
+          <mesh>
+            <scale>1 1 1</scale>
+            <uri>model://atlas_description/meshes_v3/r_foot.dae</uri>
+          </mesh>
+        </geometry>
+      </visual>
+    </link>
+    <frame name="l_situational_awareness_camera_optical_frame_joint" attached_to="l_situational_awareness_camera_link">
+      <pose>0 0 0 -1.5708 -5.5511151231257827e-17 -1.5708</pose>
+    </frame>
+    <frame name="l_situational_awareness_camera_optical_frame" attached_to="l_situational_awareness_camera_optical_frame_joint">
+      <pose>0 0 0 0 0 0</pose>
+    </frame>
+    <frame name="l_situational_awareness_camera_joint" attached_to="utorso">
+      <pose>0.21640899999999999 0.121799 0.40675899999999998 -1.5707963300000001 5.5511151231257827e-17 1.3089969399999999</pose>
+    </frame>
+    <frame name="l_situational_awareness_camera_link" attached_to="l_situational_awareness_camera_joint">
+      <pose>0 0 0 0 0 0</pose>
+    </frame>
+    <frame name="r_situational_awareness_camera_optical_frame_joint" attached_to="r_situational_awareness_camera_link">
+      <pose>0 0 0 -1.5708 -5.5511151231257827e-17 -1.5708</pose>
+    </frame>
+    <frame name="r_situational_awareness_camera_optical_frame" attached_to="r_situational_awareness_camera_optical_frame_joint">
+      <pose>0 0 0 0 0 0</pose>
+    </frame>
+    <frame name="r_situational_awareness_camera_joint" attached_to="utorso">
+      <pose>0.21640899999999999 -0.121799 0.40675899999999998 1.5707963300000001 5.5511151231257827e-17 -1.3089969399999999</pose>
+    </frame>
+    <frame name="r_situational_awareness_camera_link" attached_to="r_situational_awareness_camera_joint">
+      <pose>0 0 0 0 0 0</pose>
+    </frame>
+    <frame name="rear_situational_awareness_camera_optical_frame_joint" attached_to="rear_situational_awareness_camera_link">
+      <pose>0 0 0 -1.5708 -5.5511151231257827e-17 -1.5708</pose>
+    </frame>
+    <frame name="rear_situational_awareness_camera_optical_frame" attached_to="rear_situational_awareness_camera_optical_frame_joint">
+      <pose>0 0 0 0 0 0</pose>
+    </frame>
+    <frame name="rear_situational_awareness_camera_joint" attached_to="utorso">
+      <pose>-0.0025999999999999999 0.0264 0.66490000000000005 0 0 3.1415899999999999</pose>
+    </frame>
+    <frame name="rear_situational_awareness_camera_link" attached_to="rear_situational_awareness_camera_joint">
+      <pose>0 0 0 0 0 0</pose>
+    </frame>
+    <plugin filename="gz-sim-imu-system" name="gz::sim::systems::Imu" />
+    <plugin filename="gz-sim-joint-state-publisher-system" name="gz::sim::systems::JointStatePublisher">
+      <topic>/model/atlas_v3/joint_states</topic>
+    </plugin>
+    <plugin filename="gz-sim-joint-position-controller-system" name="gz::sim::systems::JointPositionController">
+      <joint_name>back_bkz</joint_name>
+      <topic>/model/atlas_v3/joint/back_bkz/cmd_pos</topic>
+      <p_gain>8000</p_gain>
+      <i_gain>50</i_gain>
+      <d_gain>300</d_gain>
+      <i_max>62.008</i_max>
+      <i_min>-62.008</i_min>
+      <cmd_max>124.016</cmd_max>
+      <cmd_min>-124.016</cmd_min>
+    </plugin>
+    <plugin filename="gz-sim-joint-position-controller-system" name="gz::sim::systems::JointPositionController">
+      <joint_name>back_bky</joint_name>
+      <topic>/model/atlas_v3/joint/back_bky/cmd_pos</topic>
+      <p_gain>8000</p_gain>
+      <i_gain>50</i_gain>
+      <d_gain>300</d_gain>
+      <i_max>103.4215</i_max>
+      <i_min>-103.4215</i_min>
+      <cmd_max>206.843</cmd_max>
+      <cmd_min>-206.843</cmd_min>
+    </plugin>
+    <plugin filename="gz-sim-joint-position-controller-system" name="gz::sim::systems::JointPositionController">
+      <joint_name>back_bkx</joint_name>
+      <topic>/model/atlas_v3/joint/back_bkx/cmd_pos</topic>
+      <p_gain>8000</p_gain>
+      <i_gain>50</i_gain>
+      <d_gain>300</d_gain>
+      <i_max>100.0</i_max>
+      <i_min>-100.0</i_min>
+      <cmd_max>200.0</cmd_max>
+      <cmd_min>-200.0</cmd_min>
+    </plugin>
+    <plugin filename="gz-sim-joint-position-controller-system" name="gz::sim::systems::JointPositionController">
+      <joint_name>l_arm_shy</joint_name>
+      <topic>/model/atlas_v3/joint/l_arm_shy/cmd_pos</topic>
+      <p_gain>2000</p_gain>
+      <i_gain>20</i_gain>
+      <d_gain>80</d_gain>
+      <i_max>106.0</i_max>
+      <i_min>-106.0</i_min>
+      <cmd_max>212.0</cmd_max>
+      <cmd_min>-212.0</cmd_min>
+    </plugin>
+    <plugin filename="gz-sim-joint-position-controller-system" name="gz::sim::systems::JointPositionController">
+      <joint_name>l_arm_shx</joint_name>
+      <topic>/model/atlas_v3/joint/l_arm_shx/cmd_pos</topic>
+      <p_gain>2000</p_gain>
+      <i_gain>20</i_gain>
+      <d_gain>80</d_gain>
+      <i_max>85.0</i_max>
+      <i_min>-85.0</i_min>
+      <cmd_max>170.0</cmd_max>
+      <cmd_min>-170.0</cmd_min>
+    </plugin>
+    <plugin filename="gz-sim-joint-position-controller-system" name="gz::sim::systems::JointPositionController">
+      <joint_name>l_arm_ely</joint_name>
+      <topic>/model/atlas_v3/joint/l_arm_ely/cmd_pos</topic>
+      <p_gain>2000</p_gain>
+      <i_gain>20</i_gain>
+      <d_gain>80</d_gain>
+      <i_max>57.0</i_max>
+      <i_min>-57.0</i_min>
+      <cmd_max>114.0</cmd_max>
+      <cmd_min>-114.0</cmd_min>
+    </plugin>
+    <plugin filename="gz-sim-joint-position-controller-system" name="gz::sim::systems::JointPositionController">
+      <joint_name>l_arm_elx</joint_name>
+      <topic>/model/atlas_v3/joint/l_arm_elx/cmd_pos</topic>
+      <p_gain>2000</p_gain>
+      <i_gain>20</i_gain>
+      <d_gain>80</d_gain>
+      <i_max>57.0</i_max>
+      <i_min>-57.0</i_min>
+      <cmd_max>114.0</cmd_max>
+      <cmd_min>-114.0</cmd_min>
+    </plugin>
+    <plugin filename="gz-sim-joint-position-controller-system" name="gz::sim::systems::JointPositionController">
+      <joint_name>l_arm_wry</joint_name>
+      <topic>/model/atlas_v3/joint/l_arm_wry/cmd_pos</topic>
+      <p_gain>2000</p_gain>
+      <i_gain>20</i_gain>
+      <d_gain>80</d_gain>
+      <i_max>57.0</i_max>
+      <i_min>-57.0</i_min>
+      <cmd_max>114.0</cmd_max>
+      <cmd_min>-114.0</cmd_min>
+    </plugin>
+    <plugin filename="gz-sim-joint-position-controller-system" name="gz::sim::systems::JointPositionController">
+      <joint_name>l_arm_wrx</joint_name>
+      <topic>/model/atlas_v3/joint/l_arm_wrx/cmd_pos</topic>
+      <p_gain>2000</p_gain>
+      <i_gain>20</i_gain>
+      <d_gain>80</d_gain>
+      <i_max>30.0</i_max>
+      <i_min>-30.0</i_min>
+      <cmd_max>60.0</cmd_max>
+      <cmd_min>-60.0</cmd_min>
+    </plugin>
+    <plugin filename="gz-sim-joint-position-controller-system" name="gz::sim::systems::JointPositionController">
+      <joint_name>neck_ry</joint_name>
+      <topic>/model/atlas_v3/joint/neck_ry/cmd_pos</topic>
+      <p_gain>500</p_gain>
+      <i_gain>10</i_gain>
+      <d_gain>20</d_gain>
+      <i_max>2.5</i_max>
+      <i_min>-2.5</i_min>
+      <cmd_max>5.0</cmd_max>
+      <cmd_min>-5.0</cmd_min>
+    </plugin>
+    <plugin filename="gz-sim-joint-position-controller-system" name="gz::sim::systems::JointPositionController">
+      <joint_name>r_arm_shy</joint_name>
+      <topic>/model/atlas_v3/joint/r_arm_shy/cmd_pos</topic>
+      <p_gain>2000</p_gain>
+      <i_gain>20</i_gain>
+      <d_gain>80</d_gain>
+      <i_max>106.0</i_max>
+      <i_min>-106.0</i_min>
+      <cmd_max>212.0</cmd_max>
+      <cmd_min>-212.0</cmd_min>
+    </plugin>
+    <plugin filename="gz-sim-joint-position-controller-system" name="gz::sim::systems::JointPositionController">
+      <joint_name>r_arm_shx</joint_name>
+      <topic>/model/atlas_v3/joint/r_arm_shx/cmd_pos</topic>
+      <p_gain>2000</p_gain>
+      <i_gain>20</i_gain>
+      <d_gain>80</d_gain>
+      <i_max>85.0</i_max>
+      <i_min>-85.0</i_min>
+      <cmd_max>170.0</cmd_max>
+      <cmd_min>-170.0</cmd_min>
+    </plugin>
+    <plugin filename="gz-sim-joint-position-controller-system" name="gz::sim::systems::JointPositionController">
+      <joint_name>r_arm_ely</joint_name>
+      <topic>/model/atlas_v3/joint/r_arm_ely/cmd_pos</topic>
+      <p_gain>2000</p_gain>
+      <i_gain>20</i_gain>
+      <d_gain>80</d_gain>
+      <i_max>57.0</i_max>
+      <i_min>-57.0</i_min>
+      <cmd_max>114.0</cmd_max>
+      <cmd_min>-114.0</cmd_min>
+    </plugin>
+    <plugin filename="gz-sim-joint-position-controller-system" name="gz::sim::systems::JointPositionController">
+      <joint_name>r_arm_elx</joint_name>
+      <topic>/model/atlas_v3/joint/r_arm_elx/cmd_pos</topic>
+      <p_gain>2000</p_gain>
+      <i_gain>20</i_gain>
+      <d_gain>80</d_gain>
+      <i_max>57.0</i_max>
+      <i_min>-57.0</i_min>
+      <cmd_max>114.0</cmd_max>
+      <cmd_min>-114.0</cmd_min>
+    </plugin>
+    <plugin filename="gz-sim-joint-position-controller-system" name="gz::sim::systems::JointPositionController">
+      <joint_name>r_arm_wry</joint_name>
+      <topic>/model/atlas_v3/joint/r_arm_wry/cmd_pos</topic>
+      <p_gain>2000</p_gain>
+      <i_gain>20</i_gain>
+      <d_gain>80</d_gain>
+      <i_max>57.0</i_max>
+      <i_min>-57.0</i_min>
+      <cmd_max>114.0</cmd_max>
+      <cmd_min>-114.0</cmd_min>
+    </plugin>
+    <plugin filename="gz-sim-joint-position-controller-system" name="gz::sim::systems::JointPositionController">
+      <joint_name>r_arm_wrx</joint_name>
+      <topic>/model/atlas_v3/joint/r_arm_wrx/cmd_pos</topic>
+      <p_gain>2000</p_gain>
+      <i_gain>20</i_gain>
+      <d_gain>80</d_gain>
+      <i_max>30.0</i_max>
+      <i_min>-30.0</i_min>
+      <cmd_max>60.0</cmd_max>
+      <cmd_min>-60.0</cmd_min>
+    </plugin>
+    <plugin filename="gz-sim-joint-position-controller-system" name="gz::sim::systems::JointPositionController">
+      <joint_name>l_leg_hpz</joint_name>
+      <topic>/model/atlas_v3/joint/l_leg_hpz/cmd_pos</topic>
+      <p_gain>12000</p_gain>
+      <i_gain>100</i_gain>
+      <d_gain>500</d_gain>
+      <i_max>55.0</i_max>
+      <i_min>-55.0</i_min>
+      <cmd_max>110.0</cmd_max>
+      <cmd_min>-110.0</cmd_min>
+    </plugin>
+    <plugin filename="gz-sim-joint-position-controller-system" name="gz::sim::systems::JointPositionController">
+      <joint_name>l_leg_hpx</joint_name>
+      <topic>/model/atlas_v3/joint/l_leg_hpx/cmd_pos</topic>
+      <p_gain>12000</p_gain>
+      <i_gain>100</i_gain>
+      <d_gain>500</d_gain>
+      <i_max>90.0</i_max>
+      <i_min>-90.0</i_min>
+      <cmd_max>180.0</cmd_max>
+      <cmd_min>-180.0</cmd_min>
+    </plugin>
+    <plugin filename="gz-sim-joint-position-controller-system" name="gz::sim::systems::JointPositionController">
+      <joint_name>l_leg_hpy</joint_name>
+      <topic>/model/atlas_v3/joint/l_leg_hpy/cmd_pos</topic>
+      <p_gain>12000</p_gain>
+      <i_gain>100</i_gain>
+      <d_gain>500</d_gain>
+      <i_max>130.0</i_max>
+      <i_min>-130.0</i_min>
+      <cmd_max>260.0</cmd_max>
+      <cmd_min>-260.0</cmd_min>
+    </plugin>
+    <plugin filename="gz-sim-joint-position-controller-system" name="gz::sim::systems::JointPositionController">
+      <joint_name>l_leg_kny</joint_name>
+      <topic>/model/atlas_v3/joint/l_leg_kny/cmd_pos</topic>
+      <p_gain>12000</p_gain>
+      <i_gain>100</i_gain>
+      <d_gain>500</d_gain>
+      <i_max>110.0</i_max>
+      <i_min>-110.0</i_min>
+      <cmd_max>220.0</cmd_max>
+      <cmd_min>-220.0</cmd_min>
+    </plugin>
+    <plugin filename="gz-sim-joint-position-controller-system" name="gz::sim::systems::JointPositionController">
+      <joint_name>l_leg_aky</joint_name>
+      <topic>/model/atlas_v3/joint/l_leg_aky/cmd_pos</topic>
+      <p_gain>12000</p_gain>
+      <i_gain>100</i_gain>
+      <d_gain>500</d_gain>
+      <i_max>350.0</i_max>
+      <i_min>-350.0</i_min>
+      <cmd_max>700.0</cmd_max>
+      <cmd_min>-700.0</cmd_min>
+    </plugin>
+    <plugin filename="gz-sim-joint-position-controller-system" name="gz::sim::systems::JointPositionController">
+      <joint_name>l_leg_akx</joint_name>
+      <topic>/model/atlas_v3/joint/l_leg_akx/cmd_pos</topic>
+      <p_gain>12000</p_gain>
+      <i_gain>100</i_gain>
+      <d_gain>500</d_gain>
+      <i_max>45.0</i_max>
+      <i_min>-45.0</i_min>
+      <cmd_max>90.0</cmd_max>
+      <cmd_min>-90.0</cmd_min>
+    </plugin>
+    <plugin filename="gz-sim-joint-position-controller-system" name="gz::sim::systems::JointPositionController">
+      <joint_name>r_leg_hpz</joint_name>
+      <topic>/model/atlas_v3/joint/r_leg_hpz/cmd_pos</topic>
+      <p_gain>12000</p_gain>
+      <i_gain>100</i_gain>
+      <d_gain>500</d_gain>
+      <i_max>55.0</i_max>
+      <i_min>-55.0</i_min>
+      <cmd_max>110.0</cmd_max>
+      <cmd_min>-110.0</cmd_min>
+    </plugin>
+    <plugin filename="gz-sim-joint-position-controller-system" name="gz::sim::systems::JointPositionController">
+      <joint_name>r_leg_hpx</joint_name>
+      <topic>/model/atlas_v3/joint/r_leg_hpx/cmd_pos</topic>
+      <p_gain>12000</p_gain>
+      <i_gain>100</i_gain>
+      <d_gain>500</d_gain>
+      <i_max>90.0</i_max>
+      <i_min>-90.0</i_min>
+      <cmd_max>180.0</cmd_max>
+      <cmd_min>-180.0</cmd_min>
+    </plugin>
+    <plugin filename="gz-sim-joint-position-controller-system" name="gz::sim::systems::JointPositionController">
+      <joint_name>r_leg_hpy</joint_name>
+      <topic>/model/atlas_v3/joint/r_leg_hpy/cmd_pos</topic>
+      <p_gain>12000</p_gain>
+      <i_gain>100</i_gain>
+      <d_gain>500</d_gain>
+      <i_max>130.0</i_max>
+      <i_min>-130.0</i_min>
+      <cmd_max>260.0</cmd_max>
+      <cmd_min>-260.0</cmd_min>
+    </plugin>
+    <plugin filename="gz-sim-joint-position-controller-system" name="gz::sim::systems::JointPositionController">
+      <joint_name>r_leg_kny</joint_name>
+      <topic>/model/atlas_v3/joint/r_leg_kny/cmd_pos</topic>
+      <p_gain>12000</p_gain>
+      <i_gain>100</i_gain>
+      <d_gain>500</d_gain>
+      <i_max>110.0</i_max>
+      <i_min>-110.0</i_min>
+      <cmd_max>220.0</cmd_max>
+      <cmd_min>-220.0</cmd_min>
+    </plugin>
+    <plugin filename="gz-sim-joint-position-controller-system" name="gz::sim::systems::JointPositionController">
+      <joint_name>r_leg_aky</joint_name>
+      <topic>/model/atlas_v3/joint/r_leg_aky/cmd_pos</topic>
+      <p_gain>12000</p_gain>
+      <i_gain>100</i_gain>
+      <d_gain>500</d_gain>
+      <i_max>350.0</i_max>
+      <i_min>-350.0</i_min>
+      <cmd_max>700.0</cmd_max>
+      <cmd_min>-700.0</cmd_min>
+    </plugin>
+    <plugin filename="gz-sim-joint-position-controller-system" name="gz::sim::systems::JointPositionController">
+      <joint_name>r_leg_akx</joint_name>
+      <topic>/model/atlas_v3/joint/r_leg_akx/cmd_pos</topic>
+      <p_gain>12000</p_gain>
+      <i_gain>100</i_gain>
+      <d_gain>500</d_gain>
+      <i_max>45.0</i_max>
+      <i_min>-45.0</i_min>
+      <cmd_max>90.0</cmd_max>
+      <cmd_min>-90.0</cmd_min>
+    </plugin>
+  </model>
+</sdf>
