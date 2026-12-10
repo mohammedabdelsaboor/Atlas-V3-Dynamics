@@ -28,9 +28,18 @@ OUT = os.path.join(HERE, "atlas_v3.xml")
 
 ROOT_BODY = "pelvis"      # the link that becomes the floating base
 FREE_JOINT = "floating_base"
-GEAR = 100.0              # motor gear (N·m per unit ctrl); tune later
-CTRL = 1.0               # |ctrl| range -> +/- GEAR*CTRL N·m
+# Each actuator is a direct torque motor (gear=1) whose ctrlrange is the joint's
+# effort limit read from the URDF, so ctrl is torque in N·m and is capped at the
+# real hardware limit (knee ~220, hip_py ~260, ankle_py ~700 ...).
+DEFAULT_EFFORT = 100.0    # fallback if a joint has no <limit effort=...>
 BASE_Z = 0.95             # initial pelvis height (feet near the ground)
+
+# Flat box "soles" replace the foot meshes for contact. Mesh-on-plane contact is
+# unstable (vertices tunnel at stiff gains); a box gives a clean 4-corner support
+# polygon. Measured from the foot mesh AABB in the foot body frame (see README).
+FOOT_BODIES = ("l_foot", "r_foot")
+SOLE_HALF = (0.125, 0.06, 0.012)   # half-size (x fore-aft, y lateral, z thin)
+SOLE_POS = (0.048, 0.0, -0.068)    # center in foot body frame (sole bottom ~ -0.080)
 
 # Nominal "stand" posture (rad) — knees bent, arms at sides. Used for a keyframe.
 STAND = {
@@ -44,6 +53,17 @@ STAND = {
     "r_arm_shy": 0.3, "r_arm_shx": 1.2, "r_arm_ely": 1.5, "r_arm_elx": -0.5,
     "r_arm_wry": 0.0, "r_arm_wrx": 0.0,
 }
+
+
+def read_efforts(urdf_path):
+    """joint name -> effort limit [N·m] from the URDF <limit effort=...> tags."""
+    efforts = {}
+    for j in ET.parse(urdf_path).getroot().iter("joint"):
+        name = j.get("name")
+        lim = j.find("limit")
+        if name and lim is not None and lim.get("effort"):
+            efforts[name] = float(lim.get("effort"))
+    return efforts
 
 
 def main():
@@ -91,6 +111,11 @@ def main():
     dflt = get_or_make("default")
     if dflt.find("geom") is None:
         ET.SubElement(dflt, "geom", {"condim": "4", "friction": "0.8 0.02 0.001"})
+    # Armature (reflected rotor inertia) + joint damping make stiff joint-space PD
+    # numerically stable at this timestep; without them the joints buzz and the
+    # robot shakes itself over. These apply to the 28 <joint>s, not the freejoint.
+    if dflt.find("joint") is None:
+        ET.SubElement(dflt, "joint", {"armature": "0.1", "damping": "1.0"})
 
     worldbody = get_or_make("worldbody")
     ET.SubElement(worldbody, "light", {
@@ -114,16 +139,41 @@ def main():
     free = ET.Element("freejoint", {"name": FREE_JOINT})
     pelvis.insert(0, free)
 
+    # --- Step 4b: contacts — only foot soles touch the ground ----------------
+    # Turn off collision on every imported geom (prevents self-collision chaos),
+    # then add a colliding box sole to each foot. Ground keeps collision on.
+    print("[4b ] foot soles collide with the ground; everything else is visual")
+    for g in worldbody.iter("geom"):
+        if g.get("name") == "ground":
+            g.set("contype", "1"); g.set("conaffinity", "1")
+        else:
+            g.set("contype", "0"); g.set("conaffinity", "0")
+    hx, hy, hz = SOLE_HALF
+    px_, py_, pz_ = SOLE_POS
+    for fb in FOOT_BODIES:
+        body = next((b for b in worldbody.iter("body") if b.get("name") == fb), None)
+        if body is None:
+            sys.exit(f"[make_mjcf] foot body '{fb}' not found for sole geom")
+        ET.SubElement(body, "geom", {
+            "name": f"{fb}_sole", "type": "box",
+            "size": f"{hx} {hy} {hz}", "pos": f"{px_} {py_} {pz_}",
+            "contype": "1", "conaffinity": "1",
+            "condim": "4", "friction": "0.9 0.02 0.001",
+            "rgba": "0.1 0.1 0.1 1"})
+
     # --- Step 5: one torque motor per actuated joint -------------------------
-    print("[5/6] adding torque actuators")
+    print("[5/6] adding torque actuators (ctrlrange = URDF effort limit)")
+    efforts = read_efforts(URDF)
     joints = [j.get("name") for j in root.iter("joint")
               if j.get("name") and j.get("name") != FREE_JOINT]
     act = get_or_make("actuator")
     for jn in joints:
+        eff = efforts.get(jn, DEFAULT_EFFORT)
         ET.SubElement(act, "motor", {
             "name": f"act_{jn}", "joint": jn,
-            "gear": str(GEAR), "ctrlrange": f"{-CTRL} {CTRL}"})
-    print(f"      {len(joints)} actuators")
+            "gear": "1", "ctrlrange": f"{-eff} {eff}"})
+    print(f"      {len(joints)} actuators (effort {min(efforts.values()):.0f}"
+          f"..{max(efforts.values()):.0f} N·m)")
 
     # --- Step 6: camera framing, lighting, and a 'stand' keyframe -------------
     print("[6/6] adding camera framing, visuals and a 'stand' keyframe")

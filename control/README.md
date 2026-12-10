@@ -20,7 +20,18 @@ python control/scripts/hello_pinocchio.py    # FK + CoM
 python control/scripts/hello_mujoco.py       # falls under gravity (add --view to watch)
 ```
 
-When both hello scripts pass, start **Phase 1**.
+When both hello scripts pass, run the **Phase 1** milestone:
+
+```bash
+python control/scripts/phase1_stand_squat.py          # headless, prints a PASS/FAIL verdict
+python control/scripts/phase1_stand_squat.py --view   # watch Atlas stand, squat and sway
+```
+
+It balances Atlas with a gravity-compensated joint-space PD plus an ankle-strategy
+stabilizer, drives a squat and a lateral weight shift, and cross-checks the
+MuJoCo dynamics against Pinocchio (mass, CoM, joint-space gravity all match to
+machine precision). It is a **worked reference**; porting its pieces into the
+`atlas_control` modules below is the learning exercise.
 
 ## Layout
 
@@ -36,7 +47,7 @@ control/
 │   ├── lipm.py        LIPM, ZMP preview, DCM                    [Phase 2 — stub]
 │   ├── mpc.py         LIPM QP-MPC                               [Phase 3 — stub]
 │   └── wbc.py         whole-body QP                             [Phase 3 — stub]
-├── scripts/           hello_* (work now) · phaseN_* (milestones, stubs)
+├── scripts/           hello_* · phase1_stand_squat.py (works) · phase2/3_* (stubs)
 └── tests/             test_dynamics_vs_mujoco.py (Phase 1 gate)
 ```
 
@@ -48,7 +59,8 @@ provided working so you can confirm the setup immediately.
 ## Status
 - [x] MuJoCo-ready URDF + MJCF build script
 - [x] Project scaffold, conventions, sanity scripts
-- [ ] Phase 1 — kinematics, dynamics, IK squat, friction cones
+- [x] Phase 1 — stand, squat & sway (balancing torque controller) + Pinocchio↔MuJoCo dynamics check
+- [ ] Phase 1 (library) — port the controller into kinematics/dynamics/ik/contacts modules
 - [ ] Phase 2 — LIPM / ZMP preview / DCM
 - [ ] Phase 3 — MPC + whole-body QP walking
 - [ ] Phase 4 — RL (PPO + domain randomization)
