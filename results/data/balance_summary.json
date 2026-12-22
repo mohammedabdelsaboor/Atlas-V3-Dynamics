@@ -1,0 +1,88 @@
+{
+  "dt_s": 0.001,
+  "push_duration_s": 0.02,
+  "dcm_gain_per_s": 2.5,
+  "cop_margin_m": 0.01,
+  "slow_state_delay_s": 0.4,
+  "pendulum": {
+    "m": 150.3050000000001,
+    "m_r": 145.95500000000007,
+    "r_x": 0.048672124966642916,
+    "r_z": 1.0386278222098841,
+    "h_a": 0.08000000000000011,
+    "z_c": 1.086741118330354,
+    "I_ry": 22.50376405772753,
+    "I_A": 192.42559011549577,
+    "omega": 3.004494780931296,
+    "omega_eff": 2.779985654267883,
+    "kappa": 0.8561349009366804,
+    "com_x": 0.037678988870297345,
+    "axis_x": -0.010321011126418464
+  },
+  "stance": {
+    "com_ref_x_m": 0.03767898887358137,
+    "toe_x_m": 0.16267898887358131,
+    "heel_x_m": -0.08732101112641859,
+    "p_max_m": 0.1526789888735813,
+    "p_min_m": -0.07732101112641859
+  },
+  "predicted": {
+    "forward": {
+      "cop_reach_m": 0.11499999999999994,
+      "J_star_pendulum_impulsive": 56.12697307442015,
+      "J_star_lipm_impulsive": 51.93291762550602,
+      "J_star_pendulum": 56.8603515625,
+      "J_star_lipm": 52.6123046875,
+      "dv_star_pendulum": 0.31969835024080634,
+      "dv_star_lipm": 0.3455168998070988
+    },
+    "backward": {
+      "cop_reach_m": 0.11499999999999996,
+      "J_star_pendulum_impulsive": 56.126973074420164,
+      "J_star_lipm_impulsive": 51.932917625506036,
+      "J_star_pendulum": 56.8603515625,
+      "J_star_lipm": 52.6123046875,
+      "dv_star_pendulum": 0.31969835024080645,
+      "dv_star_lipm": 0.34551689980709893
+    }
+  },
+  "measured_critical_impulse_N_s": {
+    "forward": 57.2265625,
+    "backward": 57.1484375
+  },
+  "capture_condition_correct": {
+    "n_trials": 40,
+    "xi_e_end": 32,
+    "xi_lipm_end": 34,
+    "xi_e_eval": 40,
+    "xi_lipm_eval": 38
+  },
+  "identification": {
+    "omega2_fit": 7.8034332728002775,
+    "omega2_std_err": 0.006192389779718402,
+    "omega_fit": 2.793462595561336,
+    "omega2_per_push": [
+      7.928278922695076,
+      7.871248485029309,
+      7.8381336251834535,
+      7.939931277355028,
+      7.95472561422095,
+      7.809950787600783,
+      7.603270023286157,
+      7.76221907365227
+    ],
+    "omega2_pendulum": 7.728320237935229,
+    "omega2_lipm": 9.026988888643395,
+    "residual_rms_m_s2": 0.010561004479843247
+  },
+  "near_critical_trial": {
+    "J_N_s": 55.509765625,
+    "recovered": true,
+    "peak_excursion_m": 0.08694066302883509,
+    "max_sole_lift_m": 0.010276614382423555,
+    "cop_beyond_limit_m": 0.011680563503151165,
+    "com_vs_pendulum_model_max_abs_m": 0.009836359386534294,
+    "com_vs_pendulum_model_after_transient_m": 0.009836359386534294,
+    "linear_model_recovered": true
+  }
+}

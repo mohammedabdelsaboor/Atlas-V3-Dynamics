@@ -1,9 +1,13 @@
-"""atlas_control — model-based & learned control for Atlas v3.
+"""Model-based control of Atlas v3 in MuJoCo, with Pinocchio for the dynamics.
 
-Build order follows docs/CONTROL_ROADMAP.md:
-  Phase 1  kinematics.py  dynamics.py  ik.py  contacts.py
-  Phase 2  lipm.py        dynamics.centroidal_momentum
-  Phase 3  mpc.py         wbc.py
-  Phase 4+ rl/            (added later)
+model       loading both engines, index maps, state conversion
+kinematics  frame placements, Jacobians, centre of mass
+dynamics    M(q), h(q, v), inverse dynamics with contact wrenches
+contacts    friction cone, support polygon, centre of pressure / ZMP
+ik          standing whole-body inverse kinematics (CoM + soles)
+lipm        linear inverted pendulum and ZMP preview control
+balance     ankle-strategy DCM balance controller, push-recovery model
+gait        footsteps, ZMP preview walking plan, multibody ZMP
+jump        vertical jump planner and controller
 """
 from .model import AtlasModel  # noqa: F401

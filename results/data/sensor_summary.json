@@ -1,0 +1,108 @@
+{
+  "lidar": {
+    "scans": 20,
+    "rays_per_scan": 14400,
+    "valid_rays": 280360,
+    "valid_fraction": 0.9734722222222222,
+    "silhouette_rays_excluded": 7640,
+    "silhouette_error_abs_median_mm_first_scan": 9.784576375301945,
+    "mean_mm": -0.4015784383507729,
+    "std_mm": 10.678527765719839,
+    "rms_mm": 10.686076009714593,
+    "p99_abs_mm": 27.678895025482028,
+    "max_abs_mm": 64.02734215980632,
+    "configured_sigma_mm": 10.0,
+    "per_surface_first_scan": {
+      "wall_front": {
+        "rays": 2698,
+        "mean_mm": -0.5617722400484528,
+        "std_mm": 10.781143048582502
+      },
+      "wall_back": {
+        "rays": 3184,
+        "mean_mm": -0.9407381332811261,
+        "std_mm": 10.912658820528604
+      },
+      "wall_left": {
+        "rays": 3872,
+        "mean_mm": -0.4504635354091122,
+        "std_mm": 10.505573815649484
+      },
+      "wall_right": {
+        "rays": 3872,
+        "mean_mm": -0.611441831729743,
+        "std_mm": 10.826990847153075
+      },
+      "target_box": {
+        "rays": 212,
+        "mean_mm": 1.8429764268018438,
+        "std_mm": 11.41464647980537
+      },
+      "target_cylinder": {
+        "rays": 180,
+        "mean_mm": 2.471228885379098,
+        "std_mm": 11.348011400272057
+      }
+    },
+    "gazebo_pose_in_head": [
+      -0.06,
+      0.0,
+      0.3,
+      1.0,
+      0.0,
+      0.0,
+      0.0
+    ],
+    "urdf_offset_minus_gazebo_mm": 0.0,
+    "sensor_pose_fk": {
+      "position_m": [
+        0.14133428630472938,
+        2.7164783751236035e-06,
+        1.9800740664762515
+      ],
+      "pitch_deg": -0.30701479263415266
+    }
+  },
+  "depth_camera": {
+    "image": [
+      640,
+      480
+    ],
+    "fx": 554.2546911911869,
+    "fy": 554.2546911911869,
+    "cx": 320.0,
+    "cy": 240.0,
+    "fx_formula": 554.254691191187,
+    "pixel_centre_offset": 0.5,
+    "mean_mm": 0.1694749632077218,
+    "std_mm": 1.6432368818136573,
+    "rms_mm": 1.6519531509419179,
+    "p99_abs_mm": 4.305371345785431,
+    "pixels_compared": 302445,
+    "edge_pixels_excluded": 4755,
+    "edge_pixels_off_by_5cm_fraction": 0.009884332281808622,
+    "frames": 10,
+    "temporal_std_mm_median": 4.581126384437084,
+    "configured_sigma_mm": 5.0,
+    "per_surface": {
+      "wall_front": {
+        "pixels": 201694,
+        "mean_mm": 0.07130543724724973,
+        "std_mm": 1.592629799964257
+      },
+      "target_box": {
+        "pixels": 61751,
+        "mean_mm": -0.03074105964875401,
+        "std_mm": 1.5942970290661806
+      },
+      "target_cylinder": {
+        "pixels": 39000,
+        "mean_mm": 0.994186347732893,
+        "std_mm": 1.733360239889037
+      }
+    },
+    "relative_error_rms": 0.0006969431558972836
+  },
+  "sensor_height_m": 1.9800740664762515,
+  "camera_height_m": 1.7107209498776776
+}

@@ -41,6 +41,10 @@ const friendly = (name) => {
 // the true arms-out T shape is the zero configuration.
 const POSE_CHIPS = [['zero', 'Zero (arms out)'], ['stand', 'Stand'], ['crouch', 'Crouch'], ['t_pose', 'Arms down'], ['wave', 'Wave']];
 const MOTION_CHIPS = [['walk', 'Walk'], ['step', 'Step in place'], ['phase1', 'Phase 1 squat']];
+// Recorded runs from experiments/ (viewer/replays/<key>.json): base pose + joint angles.
+const REPLAY_CHIPS = [['jump', 'Jump'], ['push', 'Push recovery'], ['walk_plan', 'Walking plan']];
+const REPLAY_HOLD = 1.0;     // s the last frame is held before the run loops
+const REPLAY_NOTE = 'Pelvis pose and joint angles recorded by the experiment scripts, played back as recorded.';
 
 const COLORS = { ok: 0x39d98a, bad: 0xff6b6b, accent: 0xffb020 };
 const PALETTE = {
@@ -273,7 +277,10 @@ const state = {
   mirror: false,
   activePose: null,
   info: null,                // last motion sample (phase, swing, stage)
+  replay: null,              // loaded replay while mode === 'replay'
 };
+const replayCache = new Map();
+const follow = { x: 0 };     // camera shift along x applied by a following replay
 let robot = null;
 let JOINT_ORDER = [];
 let tween = null;            // pose-to-pose transition
@@ -324,6 +331,7 @@ function goToPose(key) {
 // ---------------------------------------------------------------- motions
 function startMotion(mode) {
   if (state.mode === mode) return;
+  leaveReplay();
   blend = { from: currentPose(), t: 0, dur: 0.5 };
   tween = null;
   state.mode = mode;
@@ -334,6 +342,7 @@ function startMotion(mode) {
 }
 function stopMotion() {
   if (state.mode === 'manual') return;
+  leaveReplay();
   state.mode = 'manual';
   state.info = null;
   blend = null;
@@ -346,6 +355,126 @@ function anchorMode() {
   if (state.mode === 'walk' || state.mode === 'step') return state.info?.swing === 'right' ? 'left' : 'right';
   if (state.mode === 'phase1') return 'both';
   return null;
+}
+
+
+// ---------------------------------------------------------------- recorded runs
+async function loadReplay(key) {
+  if (replayCache.has(key)) return replayCache.get(key);
+  const r = await fetch(`./replays/${key}.json`);
+  if (!r.ok) throw new Error(`replays/${key}.json: HTTP ${r.status}`);
+  const data = await r.json();
+  data.key = key;
+  data.jointIdx = data.joints.map((n) => (robot.joints.has(n) ? n : null));
+  replayCache.set(key, data);
+  return data;
+}
+
+async function startReplay(key) {
+  if (state.mode === 'replay' && state.replay?.key === key) return;
+  let data;
+  try {
+    if (!replayCache.has(key)) toast('Loading recorded run');
+    data = await loadReplay(key);
+  } catch (err) {
+    toast(`Could not load the recorded run (${err.message})`);
+    return;
+  }
+  leaveReplay();
+  tween = null;
+  blend = null;
+  state.mode = 'replay';
+  state.replay = data;
+  state.t = 0;
+  state.paused = false;
+  state.activePose = null;
+  // rest the feet on the floor in the first frame (both feet are down there) and
+  // keep that height for the whole run, so flight phases show
+  world.position.set(0, 0, 0);
+  applyReplayFrame(data, 0);
+  world.updateMatrixWorld(true);
+  let minY = Infinity;
+  for (const f of feet) minY = Math.min(minY, _box.setFromObject(f, true).min.y);
+  data.ground = -minY;
+  buildFootprints(data);
+  $('#replay-note').textContent = data.source;
+  refreshChips();
+}
+
+function leaveReplay() {
+  if (state.mode !== 'replay') return;
+  state.replay = null;
+  robot.root.position.set(0, 0, 0);
+  robot.root.quaternion.identity();
+  footprints.clear();
+  pushArrow.visible = false;
+  $('#replay-note').textContent = REPLAY_NOTE;
+}
+
+const _qa = new THREE.Quaternion();
+const _qb = new THREE.Quaternion();
+function applyReplayFrame(data, t) {
+  const F = data.frames;
+  const f = clamp(t * data.rate_hz, 0, F.length - 1);
+  const i = Math.min(Math.floor(f), Math.max(0, F.length - 2));
+  const a = F.length > 1 ? f - i : 0;
+  const A = F[i], B = F[Math.min(i + 1, F.length - 1)];
+  const mix = (k) => A[k] + (B[k] - A[k]) * a;
+  robot.root.position.set(mix(0), mix(1), mix(2));
+  _qa.set(A[4], A[5], A[6], A[3]);
+  _qb.set(B[4], B[5], B[6], B[3]);
+  robot.root.quaternion.slerpQuaternions(_qa, _qb, a);
+  data.jointIdx.forEach((n, k) => { if (n) setJoint(n, mix(7 + k)); });
+}
+
+// time shown for the loop clock t: the run, then the last frame held briefly
+function replayTime(data, t) {
+  const span = data.duration_s + REPLAY_HOLD;
+  return Math.min(((t % span) + span) % span, data.duration_s);
+}
+
+function replayPhase(data, t) {
+  return data.phases.find((p) => t >= p.t0 && t < p.t1)?.label ?? data.phases.at(-1)?.label ?? '';
+}
+
+// footprints of a planned walk, drawn on the floor
+const footprints = new THREE.Group();
+scene.add(footprints);
+const footMat = new THREE.MeshBasicMaterial({ color: 0x8d95a3, transparent: true, opacity: 0.22, depthWrite: false });
+function buildFootprints(data) {
+  footprints.clear();
+  if (!data.footprints?.length || !data.sole_size) return;
+  const geo = new THREE.PlaneGeometry(data.sole_size[0], data.sole_size[1]);
+  for (const [x, y] of data.footprints) {
+    const m = new THREE.Mesh(geo, footMat);
+    m.rotation.x = -Math.PI / 2;
+    m.position.set(x, 0.002, -y);       // URDF (x, y) on the floor -> three (x, -z)
+    footprints.add(m);
+  }
+}
+
+// push arrow: drawn at the CoM for a while after each recorded push
+const PUSH_SHOW = 0.35;
+const pushArrow = new THREE.ArrowHelper(new THREE.Vector3(1, 0, 0), new THREE.Vector3(), 0.48, COLORS.bad, 0.11, 0.07);
+for (const part of [pushArrow.line, pushArrow.cone]) { part.material.depthTest = false; part.renderOrder = 21; }
+pushArrow.visible = false;
+scene.add(pushArrow);
+function updatePushArrow(data, t) {
+  const p = data.pushes?.find((q) => t >= q.t && t < q.t + PUSH_SHOW);
+  pushArrow.visible = !!p;
+  if (!p) return;
+  const dir = new THREE.Vector3(p.direction[0], p.direction[2], -p.direction[1]).normalize();
+  pushArrow.setDirection(dir);
+  pushArrow.position.copy(com).addScaledVector(dir, -0.6);
+}
+
+function updateFollow(dt) {
+  let target = 0;
+  if (state.mode === 'replay' && state.replay.follow) target = robot.root.getWorldPosition(_v).x;
+  const dx = (target - follow.x) * (1 - Math.exp(-dt * 4));
+  follow.x += dx;
+  camera.position.x += dx;
+  controls.target.x += dx;
 }
 
 // ---------------------------------------------------------------- kinematics, CoM, support
@@ -446,7 +575,9 @@ function drawSupport(sp) {
 let lastSupport = null;
 function updateKinematics() {
   world.updateMatrixWorld(true);
-  if (state.harness) {
+  if (state.mode === 'replay') {
+    world.position.set(0, state.replay.ground, 0);
+  } else if (state.harness) {
     world.position.y = state.harnessY;
   } else {
     const anchor = anchorMode();
@@ -484,6 +615,25 @@ function buildUI() {
     b.dataset.motion = key;
     b.onclick = () => (state.mode === key ? stopMotion() : startMotion(key));
     anims.append(b);
+  }
+  const runs = $('#replays');
+  for (const [key, label] of REPLAY_CHIPS) {
+    const b = document.createElement('button');
+    b.className = 'chip';
+    b.innerHTML = `${label}<span class="play">▶</span>`;
+    b.dataset.replay = key;
+    b.onclick = () => (state.mode === 'replay' && state.replay?.key === key ? stopMotion() : startReplay(key));
+    runs.append(b);
+  }
+  $('#replay-note').textContent = REPLAY_NOTE;
+  for (const bar of document.querySelectorAll('.phasebar')) {
+    const scrub = (ev) => {
+      if (state.mode !== 'replay') return;
+      const r = bar.getBoundingClientRect();
+      state.t = clamp((ev.clientX - r.left) / r.width, 0, 1) * state.replay.duration_s;
+    };
+    bar.addEventListener('pointerdown', (ev) => { scrub(ev); bar.setPointerCapture(ev.pointerId); });
+    bar.addEventListener('pointermove', (ev) => { if (ev.buttons) scrub(ev); });
   }
 
   const host = $('#joint-groups');
@@ -552,6 +702,8 @@ function buildUI() {
 function refreshChips() {
   for (const b of document.querySelectorAll('[data-pose]')) b.classList.toggle('active', state.activePose === b.dataset.pose);
   for (const b of document.querySelectorAll('[data-motion]')) b.classList.toggle('active', state.mode === b.dataset.motion);
+  for (const b of document.querySelectorAll('[data-replay]')) b.classList.toggle('active', state.mode === 'replay' && state.replay?.key === b.dataset.replay);
+  for (const bar of document.querySelectorAll('.phasebar')) bar.classList.toggle('scrub', state.mode === 'replay');
   const gait = state.mode === 'walk' || state.mode === 'step';
   for (const id of ['T', 'L', 'h']) $(`#p-${id}`).closest('.param').classList.toggle('off', !gait);
   $('#playpause').textContent = state.paused ? '▶ play' : '❚❚ pause';
@@ -582,7 +734,13 @@ function syncUI() {
 
   // phase bar
   const fill = $('#phase-fill');
-  if (state.mode === 'walk' || state.mode === 'step') {
+  if (state.mode === 'replay') {
+    const R = state.replay;
+    const tt = replayTime(R, state.t);
+    fill.style.width = `${(tt / R.duration_s) * 100}%`;
+    $('#phase-left').textContent = `t ${tt.toFixed(2)} / ${R.duration_s.toFixed(1)} s`;
+    $('#phase-right').textContent = replayPhase(R, tt);
+  } else if (state.mode === 'walk' || state.mode === 'step') {
     const { phase, swing } = state.info ?? { phase: 0, swing: 'right' };
     fill.style.width = `${phase * 100}%`;
     $('#phase-left').textContent = `φ ${phase.toFixed(2)}`;
@@ -599,7 +757,8 @@ function syncUI() {
   }
 
   // HUD (URDF frame: x forward, y left, z up)
-  const modeText = { manual: 'manual', walk: 'gait · walk', step: 'gait · step', phase1: 'Phase 1 schedule' }[state.mode];
+  const modeText = state.mode === 'replay' ? `recorded · ${state.replay.label.toLowerCase()}`
+    : { manual: 'manual', walk: 'gait · walk', step: 'gait · step', phase1: 'Phase 1 schedule' }[state.mode];
   $('#h-mode').textContent = state.paused && state.mode !== 'manual' ? `${modeText} (paused)` : modeText;
   robot.root.getWorldPosition(_v);
   $('#h-pelvis').textContent = `${_v.y.toFixed(3)} m`;
@@ -757,6 +916,7 @@ function setView({ az, el, dist, target }) {
     target.z + dist * Math.cos(e) * Math.sin(a));
   controls.target.copy(target);
   controls.update();
+  follow.x = 0;
 }
 
 // World extent (m) kept in view around VIEW.target: the robot is ~1.9 m tall and ~1.1 m
@@ -788,7 +948,10 @@ function resize(w = innerWidth, h = innerHeight, updateStyle = true) {
 
 // ---------------------------------------------------------------- frame loop
 function step(dt) {
-  if (state.mode !== 'manual') {
+  if (state.mode === 'replay') {
+    if (!state.paused) state.t += dt * state.speed;
+    applyReplayFrame(state.replay, replayTime(state.replay, state.t));
+  } else if (state.mode !== 'manual') {
     if (!state.paused) state.t += dt * state.speed;
     const s = motionSample(state.t);
     let pose = s.angles;
@@ -807,6 +970,8 @@ function step(dt) {
     if (k >= 1) tween = null;
   }
   updateKinematics();
+  if (state.mode === 'replay') updatePushArrow(state.replay, replayTime(state.replay, state.t));
+  updateFollow(dt);
 }
 
 const clock = new THREE.Clock();
@@ -884,6 +1049,8 @@ async function main() {
     if (anim && ['walk', 'step', 'phase1'].includes(anim)) {
       state.mode = anim;
       state.activePose = null;
+    } else if (anim && REPLAY_CHIPS.some(([k]) => k === anim)) {
+      await startReplay(anim);
     }
   }
   for (const k of ['T', 'L', 'h']) if (params.has(k)) state.gait[k] = Number(params.get(k));

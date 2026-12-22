@@ -1,0 +1,127 @@
+<?xml version="1.0" ?>
+<!--
+  Sensor test room for the Atlas v3 head lidar and depth camera.
+
+  The robot hangs from the pelvis harness (as in atlas_world_fixed.sdf) inside an
+  8.0 m x 7.0 m room with two targets of known geometry. Every lidar ray and
+  every camera pixel therefore hits a known surface, so the measurements can be
+  compared with ray-casting predictions (experiments/sensor_validation.py reads
+  the geometry from this file).
+
+  inner wall faces : x = +3.9 / -3.9, y = +3.4 / -3.4, walls 4 m high
+  box target       : 0.6 x 0.6 x 1.8 m, centre (2.0, -0.6, 0.9)
+  cylinder target  : r = 0.25 m, h = 2.0 m, axis at (2.6, 0.9)
+-->
+<sdf version="1.8">
+  <world name="atlas_world_sensors">
+    <physics name="1ms" type="ignored">
+      <max_step_size>0.001</max_step_size>
+      <real_time_factor>1.0</real_time_factor>
+    </physics>
+
+    <plugin filename="gz-sim-physics-system" name="gz::sim::systems::Physics"/>
+    <plugin filename="gz-sim-user-commands-system" name="gz::sim::systems::UserCommands"/>
+    <plugin filename="gz-sim-scene-broadcaster-system" name="gz::sim::systems::SceneBroadcaster"/>
+    <plugin filename="gz-sim-sensors-system" name="gz::sim::systems::Sensors">
+      <render_engine>ogre2</render_engine>
+    </plugin>
+
+    <scene>
+      <ambient>0.6 0.6 0.6 1</ambient>
+      <background>0.85 0.88 0.92 1</background>
+    </scene>
+
+    <light type="directional" name="sun">
+      <cast_shadows>true</cast_shadows>
+      <pose>0 0 10 0 0 0</pose>
+      <diffuse>0.8 0.8 0.8 1</diffuse>
+      <specular>0.2 0.2 0.2 1</specular>
+      <direction>0.45 0.25 -0.85</direction>
+    </light>
+
+    <model name="ground_plane">
+      <static>true</static>
+      <link name="link">
+        <collision name="collision">
+          <geometry><plane><normal>0 0 1</normal><size>100 100</size></plane></geometry>
+        </collision>
+        <visual name="visual">
+          <geometry><plane><normal>0 0 1</normal><size>100 100</size></plane></geometry>
+          <material>
+            <ambient>0.75 0.75 0.75 1</ambient>
+            <diffuse>0.75 0.75 0.75 1</diffuse>
+          </material>
+        </visual>
+      </link>
+    </model>
+
+    <!-- room walls (0.2 m thick) -->
+    <model name="wall_front">
+      <static>true</static>
+      <pose>4.0 0 2.0 0 0 0</pose>
+      <link name="link">
+        <collision name="collision"><geometry><box><size>0.2 7.2 4.0</size></box></geometry></collision>
+        <visual name="visual"><geometry><box><size>0.2 7.2 4.0</size></box></geometry>
+          <material><ambient>0.82 0.80 0.76 1</ambient><diffuse>0.82 0.80 0.76 1</diffuse></material></visual>
+      </link>
+    </model>
+    <model name="wall_back">
+      <static>true</static>
+      <pose>-4.0 0 2.0 0 0 0</pose>
+      <link name="link">
+        <collision name="collision"><geometry><box><size>0.2 7.2 4.0</size></box></geometry></collision>
+        <visual name="visual"><geometry><box><size>0.2 7.2 4.0</size></box></geometry>
+          <material><ambient>0.82 0.80 0.76 1</ambient><diffuse>0.82 0.80 0.76 1</diffuse></material></visual>
+      </link>
+    </model>
+    <model name="wall_left">
+      <static>true</static>
+      <pose>0 3.5 2.0 0 0 0</pose>
+      <link name="link">
+        <collision name="collision"><geometry><box><size>8.2 0.2 4.0</size></box></geometry></collision>
+        <visual name="visual"><geometry><box><size>8.2 0.2 4.0</size></box></geometry>
+          <material><ambient>0.78 0.80 0.82 1</ambient><diffuse>0.78 0.80 0.82 1</diffuse></material></visual>
+      </link>
+    </model>
+    <model name="wall_right">
+      <static>true</static>
+      <pose>0 -3.5 2.0 0 0 0</pose>
+      <link name="link">
+        <collision name="collision"><geometry><box><size>8.2 0.2 4.0</size></box></geometry></collision>
+        <visual name="visual"><geometry><box><size>8.2 0.2 4.0</size></box></geometry>
+          <material><ambient>0.78 0.80 0.82 1</ambient><diffuse>0.78 0.80 0.82 1</diffuse></material></visual>
+      </link>
+    </model>
+
+    <!-- targets -->
+    <model name="target_box">
+      <static>true</static>
+      <pose>2.0 -0.6 0.9 0 0 0</pose>
+      <link name="link">
+        <collision name="collision"><geometry><box><size>0.6 0.6 1.8</size></box></geometry></collision>
+        <visual name="visual"><geometry><box><size>0.6 0.6 1.8</size></box></geometry>
+          <material><ambient>0.93 0.45 0.19 1</ambient><diffuse>0.93 0.45 0.19 1</diffuse></material></visual>
+      </link>
+    </model>
+    <model name="target_cylinder">
+      <static>true</static>
+      <pose>2.6 0.9 1.0 0 0 0</pose>
+      <link name="link">
+        <collision name="collision"><geometry><cylinder><radius>0.25</radius><length>2.0</length></cylinder></geometry></collision>
+        <visual name="visual"><geometry><cylinder><radius>0.25</radius><length>2.0</length></cylinder></geometry>
+          <material><ambient>0.15 0.49 0.88 1</ambient><diffuse>0.15 0.49 0.88 1</diffuse></material></visual>
+      </link>
+    </model>
+
+    <!-- Atlas v3 on the pelvis harness -->
+    <include>
+      <uri>model://atlas_v3</uri>
+      <name>atlas_v3</name>
+      <pose>0 0 0.93 0 0 0</pose>
+    </include>
+    <joint name="world_harness_joint" type="fixed">
+      <parent>world</parent>
+      <child>atlas_v3::pelvis</child>
+    </joint>
+  </world>
+</sdf>

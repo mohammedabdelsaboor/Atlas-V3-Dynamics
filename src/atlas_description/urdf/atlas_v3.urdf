@@ -932,4 +932,25 @@
     </joint>
     <link name="rear_situational_awareness_camera_optical_frame"/>
 
+    <!-- head lidar and depth camera added for this project; the sensors
+         themselves are defined in sdf/atlas_v3/model.sdf (link 'head') -->
+    <joint name="head_lidar_joint" type="fixed">
+      <origin xyz="-0.06 0 0.30" rpy="0 0 0" />
+      <parent link="head" />
+      <child link="head_lidar_link" />
+    </joint>
+    <link name="head_lidar_link"/>
+    <joint name="head_camera_joint" type="fixed">
+      <origin xyz="0.06 0 0.03" rpy="0 0 0" />
+      <parent link="head" />
+      <child link="head_camera_link" />
+    </joint>
+    <link name="head_camera_link"/>
+    <joint name="head_camera_optical_joint" type="fixed">
+      <origin xyz="0 0 0" rpy="-1.5707963 0 -1.5707963" />
+      <parent link="head_camera_link" />
+      <child link="head_camera_optical_frame" />
+    </joint>
+    <link name="head_camera_optical_frame"/>
+
 </robot>

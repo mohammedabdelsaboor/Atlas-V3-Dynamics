@@ -16,6 +16,7 @@ Examples:
   ros2 launch atlas_description atlas_bringup.launch.py world:=fixed walk:=false
   ros2 launch atlas_description atlas_bringup.launch.py gz:=true rviz:=false
   ros2 launch atlas_description atlas_bringup.launch.py rviz:=true gz:=false   # RViz only
+  ros2 launch atlas_description atlas_bringup.launch.py world:=sensors   # lidar + depth camera room
 """
 
 import os
@@ -46,6 +47,7 @@ WORLD_FILES = {
     "fixed": "atlas_world_fixed.sdf",
     "free": "atlas_world.sdf",
     "walk": "atlas_world_walk.sdf",
+    "sensors": "atlas_world_sensors.sdf",
 }
 
 
@@ -59,6 +61,7 @@ def _setup(context, *args, **kwargs):
     sdf_dir = os.path.join(pkg_dir, "sdf")
     scripts_dir = os.path.join(pkg_dir, "scripts")
     rviz_config = os.path.join(pkg_dir, "rviz", "atlas_v3.rviz")
+    rviz_sensors = os.path.join(pkg_dir, "rviz", "atlas_sensors.rviz")
     urdf_path = os.path.join(pkg_dir, "urdf", "atlas_v3.urdf")
     bridge_config = os.path.join(scripts_dir, "ros_gz_bridge.yaml")
     walker_script = os.path.join(scripts_dir, "atlas_walker_node.py")
@@ -67,6 +70,8 @@ def _setup(context, *args, **kwargs):
     # Resolved launch argument values.
     world_key = context.perform_substitution(LaunchConfiguration("world"))
     world_file = os.path.join(sdf_dir, "worlds", WORLD_FILES.get(world_key, WORLD_FILES["fixed"]))
+    if world_key == "sensors":
+        rviz_config = rviz_sensors          # point clouds and camera images
 
     has_bridge = _bridge_available()
     use_sim_time = has_bridge  # only meaningful when the bridge forwards /clock
@@ -177,7 +182,8 @@ def generate_launch_description():
     return LaunchDescription([
         DeclareLaunchArgument(
             "world", default_value="fixed",
-            description="World: 'fixed' (pelvis harness), 'free' (ground plane), 'walk' (walking rail)",
+            description="World: 'fixed' (pelvis harness), 'free' (ground plane), 'walk' (walking "
+                        "rail), 'sensors' (harness in a room with lidar/camera targets)",
         ),
         DeclareLaunchArgument("gz", default_value="true", description="Launch Gazebo Sim"),
         DeclareLaunchArgument("rviz", default_value="true", description="Launch RViz2"),

@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Atlas v3 · Interactive 3D Kinematics</title>
-<meta name="description" content="Interactive 3D viewer for the 28-DOF Atlas v3 humanoid: pose every joint, replay the open-loop gait, and inspect the centre of mass and support polygon.">
+<meta name="description" content="Interactive 3D viewer for the 28-DOF Atlas v3 humanoid: pose every joint, replay the open-loop gait and the recorded jump, push recovery and walking plan, and inspect the centre of mass and support polygon.">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Atlas v3 · Interactive 3D Kinematics">
 <meta property="og:description" content="Pose all 28 joints, replay the gait, and watch the centre of mass against the support polygon — in the browser.">
@@ -85,6 +85,8 @@
   .phasebar .mid { position: absolute; top: 0; bottom: 0; left: 50%; width: 1px; background: var(--line-strong); }
   .phasebar .txt { position: absolute; inset: 0; display: flex; align-items: center; justify-content: space-between; padding: 0 9px; font: 11px var(--mono); color: var(--text); }
 
+  .note { margin-top: 8px; font-size: 11.5px; color: var(--muted); }
+  .phasebar.scrub { cursor: ew-resize; }
   .toggles { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 10px; }
   .toggle { display: flex; align-items: center; gap: 8px; cursor: pointer; user-select: none; font-size: 12.5px; color: #cfd4dc; }
   .toggle input { appearance: none; -webkit-appearance: none; width: 28px; height: 16px; border-radius: 99px; background: #2a2f38; position: relative; cursor: pointer; flex: none; transition: background .15s; margin: 0; }
@@ -213,10 +215,16 @@
         <label class="param"><span>step height h</span><input type="range" id="p-h" min="0" max="0.12" step="0.002"><output id="o-h"></output></label>
         <label class="param"><span>playback</span><input type="range" id="p-speed" min="0.1" max="2" step="0.05"><output id="o-speed"></output></label>
       </div>
-      <div class="phasebar" title="Gait phase φ = (t mod T) / T">
+      <div class="phasebar" title="Gait phase φ = (t mod T) / T; for a recorded run, click or drag to seek">
         <div class="fill" id="phase-fill"></div><div class="mid"></div>
         <div class="txt"><span id="phase-left">φ —</span><span id="phase-right"></span></div>
       </div>
+    </section>
+
+    <section class="block">
+      <div class="label">Recorded runs <span class="src">experiments/</span></div>
+      <div class="chips" id="replays"></div>
+      <div class="note" id="replay-note"></div>
     </section>
 
     <section class="block">

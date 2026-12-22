@@ -117,12 +117,24 @@ def main():
     if dflt.find("joint") is None:
         ET.SubElement(dflt, "joint", {"armature": "0.1", "damping": "1.0"})
 
+    # appearance only: light sky, 0.5 m checker floor (helps judge heights in videos)
+    asset = get_or_make("asset")
+    ET.SubElement(asset, "texture", {
+        "name": "sky", "type": "skybox", "builtin": "gradient",
+        "rgb1": "0.98 0.98 0.98", "rgb2": "0.80 0.84 0.90", "width": "256", "height": "256"})
+    ET.SubElement(asset, "texture", {
+        "name": "floor", "type": "2d", "builtin": "checker", "width": "256", "height": "256",
+        "rgb1": "0.86 0.87 0.89", "rgb2": "0.76 0.78 0.81", "mark": "edge",
+        "markrgb": "0.62 0.64 0.68"})
+    ET.SubElement(asset, "material", {
+        "name": "floor", "texture": "floor", "texrepeat": "40 40", "reflectance": "0.05"})
+
     worldbody = get_or_make("worldbody")
     ET.SubElement(worldbody, "light", {
         "name": "top", "pos": "0 0 3", "dir": "0 0 -1", "directional": "true"})
     ET.SubElement(worldbody, "geom", {
-        "name": "ground", "type": "plane", "size": "20 20 0.1",
-        "rgba": "0.3 0.3 0.35 1", "condim": "4", "friction": "0.8 0.02 0.001"})
+        "name": "ground", "type": "plane", "size": "20 20 0.1", "material": "floor",
+        "condim": "4", "friction": "0.8 0.02 0.001"})
 
     # --- Step 4: floating base -----------------------------------------------
     print(f"[4/6] adding free joint to body '{ROOT_BODY}'")
@@ -182,7 +194,8 @@ def main():
     stat.set("extent", "2.2")
     vis = get_or_make("visual")
     if vis.find("global") is None:
-        ET.SubElement(vis, "global", {"azimuth": "130", "elevation": "-20"})
+        ET.SubElement(vis, "global", {"azimuth": "130", "elevation": "-20",
+                                      "offwidth": "1920", "offheight": "1080"})
     if vis.find("headlight") is None:
         ET.SubElement(vis, "headlight", {"diffuse": "0.6 0.6 0.6",
                                          "ambient": "0.4 0.4 0.4", "specular": "0 0 0"})

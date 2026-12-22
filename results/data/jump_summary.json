@@ -1,0 +1,151 @@
+{
+  "dt_s": 0.001,
+  "mass_kg": 150.305,
+  "plan": {
+    "eta": 0.9,
+    "z_crouch_m": 0.948241,
+    "z_release_m": 1.028241,
+    "push_duration_s": 0.2960000000000002,
+    "z_takeoff_m": 1.0748149753450593,
+    "v_takeoff_m_s": 0.8042382199314333,
+    "apex_rise_cm": 3.296631571857698,
+    "z_apex_m": 1.1077812910636362,
+    "peak_force_over_mg": 1.7214180350956834,
+    "flight": {
+      "z_to": 1.0748149753450593,
+      "z_tuck": 1.0448149753450593,
+      "z_land": 1.0694940539629298,
+      "t_tuck": 0.06558517593732381,
+      "t_extend": 0.06558517593732381
+    },
+    "upright_family_v_takeoff_m_s": 0.5149294385029147,
+    "upright_family_cop_range_cm": [
+      -7.766496122873024,
+      58.539901468982336
+    ],
+    "zero_momentum_cop_range_cm": [
+      4.240630578299069e-14,
+      4.138364491854878
+    ]
+  },
+  "measured": {
+    "t_push_start_s": 2.1009999999998796,
+    "t_liftoff_s": 2.388999999999848,
+    "z_liftoff_m": 1.0700719032875108,
+    "v_liftoff_m_s": 0.8835213581870575,
+    "plan_v_at_same_height_m_s": 0.8589339500656202,
+    "z_apex_m": 1.1092289655938934,
+    "z_apex_predicted_from_liftoff_m": 1.1098583452025312,
+    "apex_rise_cm": 3.9157062306382606,
+    "foot_clearance_cm": 4.794742742115529,
+    "t_touchdown_s": 2.570999999999828,
+    "z_touchdown_m": 1.0671168428964117,
+    "flight_time_s": 0.18199999999997996,
+    "flight_time_predicted_s": 0.18341141838180158,
+    "v_touchdown_m_s": -0.9040666179415546,
+    "v_touchdown_predicted_m_s": -0.9157446561384163,
+    "impulse_N_s": 132.48197600365907,
+    "momentum_change_N_s": 132.7937655531426,
+    "ballistic_residual_max_mm": 1.2756490023293487,
+    "ballistic_residual_slope_mm_per_s": -7.05787165690239,
+    "ballistic_residual_slope_predicted_mm_per_s": -4.905,
+    "flight_L_y_mean": 0.05451747141627185,
+    "flight_L_y_std": 0.003603484285860732,
+    "flight_vx_mean_m_s": -0.0007141030621047213,
+    "flight_com_accel_mean_m_s2": -9.821976620206563,
+    "push_z_error_rms_mm": 0.6155307828610032,
+    "push_z_error_max_mm": 1.076699795445446,
+    "landing_z_error_max_mm": 3.224355344191965,
+    "landing_eta": 0.95,
+    "landing_z_end_plan_m": 0.9471133554832859,
+    "landing_z_min_m": 0.9454290233569862,
+    "peak_force_landing_over_mg": 1.6634183804169396,
+    "peak_tau_ratio_push": 0.9183597235303803,
+    "push_cop_abs_max_cm": 12.558281674153157,
+    "push_cop_abs_p99_cm": 12.550596927440141,
+    "contact_free_samples_in_push": 2,
+    "peak_tau_ratio_run": 1.0,
+    "final_com_m": [
+      0.03157609420977935,
+      -5.260368501458564e-05,
+      1.086255122307483
+    ]
+  },
+  "indices": {
+    "push": 2101,
+    "liftoff": 2389,
+    "touchdown": 2571
+  },
+  "dt_study": [
+    {
+      "dt_s": 0.0005,
+      "z_liftoff_m": 1.07313506418568,
+      "v_liftoff_m_s": 0.8449983711600091,
+      "z_apex_m": 1.1092153817131125,
+      "z_apex_predicted_from_liftoff_m": 1.1095276354019425,
+      "flight_time_s": 0.17750000000005928,
+      "flight_time_predicted_s": 0.17822118269542847,
+      "ballistic_residual_slope_mm_per_s": -3.6619546101940483,
+      "ballistic_residual_slope_predicted_mm_per_s": -2.4525,
+      "flight_com_accel_mean_m_s2": -9.816892751457626,
+      "impulse_N_s": 126.82776288194015,
+      "momentum_change_N_s": 127.00345822639144
+    },
+    {
+      "dt_s": 0.00025,
+      "z_liftoff_m": 1.075784899521654,
+      "v_liftoff_m_s": 0.8098490506953036,
+      "z_apex_m": 1.1090581091438338,
+      "z_apex_predicted_from_liftoff_m": 1.1092128039514237,
+      "flight_time_s": 0.17424999999990343,
+      "flight_time_predicted_s": 0.1746156843086958,
+      "ballistic_residual_slope_mm_per_s": -1.8942628718943928,
+      "ballistic_residual_slope_predicted_mm_per_s": -1.22625,
+      "flight_com_accel_mean_m_s2": -9.813883530517554,
+      "impulse_N_s": 121.6228430968261,
+      "momentum_change_N_s": 121.72026746937061
+    }
+  ],
+  "phases": [
+    {
+      "phase": "stand",
+      "t0_s": 0.0,
+      "t1_s": 0.4990000000000004
+    },
+    {
+      "phase": "crouch",
+      "t0_s": 0.5000000000000003,
+      "t1_s": 1.6999999999999236
+    },
+    {
+      "phase": "hold",
+      "t0_s": 1.7009999999999235,
+      "t1_s": 2.0999999999998797
+    },
+    {
+      "phase": "push",
+      "t0_s": 2.1009999999998796,
+      "t1_s": 2.389999999999848
+    },
+    {
+      "phase": "flight",
+      "t0_s": 2.3909999999998477,
+      "t1_s": 2.569999999999828
+    },
+    {
+      "phase": "landing",
+      "t0_s": 2.570999999999828,
+      "t1_s": 2.8579999999997963
+    },
+    {
+      "phase": "recover",
+      "t0_s": 2.858999999999796,
+      "t1_s": 4.35899999999979
+    },
+    {
+      "phase": "done",
+      "t0_s": 4.359999999999791,
+      "t1_s": 5.999000000000338
+    }
+  ]
+}
