@@ -1,0 +1,114 @@
+{
+  "task": "jump",
+  "engine": "mujoco",
+  "events": [
+    "push",
+    "takeoff",
+    "touchdown",
+    "landed"
+  ],
+  "completed": true,
+  "measured": {
+    "t_push_start_s": 2.1009999999998796,
+    "t_liftoff_s": 2.388999999999848,
+    "z_liftoff_m": 1.0700719032875108,
+    "v_liftoff_m_s": 0.8835213581870575,
+    "plan_v_at_same_height_m_s": 0.8589339500656202,
+    "z_apex_m": 1.1092289655938934,
+    "z_apex_predicted_from_liftoff_m": 1.1098583452025312,
+    "apex_rise_cm": 3.9157062306382606,
+    "foot_clearance_cm": 4.794742742115529,
+    "t_touchdown_s": 2.570999999999828,
+    "z_touchdown_m": 1.0671168428964117,
+    "flight_time_s": 0.18199999999997996,
+    "flight_time_predicted_s": 0.18341141838180158,
+    "v_touchdown_m_s": -0.9040666179415546,
+    "v_touchdown_predicted_m_s": -0.9157446561384163,
+    "impulse_N_s": 132.48197600365907,
+    "momentum_change_N_s": 132.7937655531426,
+    "ballistic_residual_max_mm": 1.2756490023293487,
+    "ballistic_residual_slope_mm_per_s": -7.05787165690239,
+    "ballistic_residual_slope_predicted_mm_per_s": -4.905,
+    "flight_L_y_mean": 0.05451747141627185,
+    "flight_L_y_std": 0.003603484285860732,
+    "flight_vx_mean_m_s": -0.0007141030621047213,
+    "flight_com_accel_mean_m_s2": -9.821976620206563,
+    "push_z_error_rms_mm": 0.6155307828610032,
+    "push_z_error_max_mm": 1.076699795445446,
+    "landing_z_error_max_mm": 3.224355344191965,
+    "landing_eta": 0.95,
+    "landing_z_end_plan_m": 0.9471133554832859,
+    "landing_z_min_m": 0.9454290233569862,
+    "peak_force_landing_over_mg": 1.6634183804169396,
+    "peak_tau_ratio_push": 0.9183597235303803,
+    "push_cop_abs_max_cm": 12.558281674153157,
+    "push_cop_abs_p99_cm": 12.550596927440141,
+    "contact_free_samples_in_push": 2,
+    "peak_tau_ratio_run": 1.0,
+    "final_com_m": [
+      0.03157609420977935,
+      -5.260368501458564e-05,
+      1.086255122307483
+    ]
+  },
+  "comparison": [
+    {
+      "quantity": "lift-off speed",
+      "unit": "m/s",
+      "engine": 0.8835213581870575,
+      "published_mujoco": 0.8835213581870575,
+      "difference": 0.0
+    },
+    {
+      "quantity": "lift-off CoM height",
+      "unit": "m",
+      "engine": 1.0700719032875108,
+      "published_mujoco": 1.0700719032875108,
+      "difference": 0.0
+    },
+    {
+      "quantity": "apex CoM height",
+      "unit": "m",
+      "engine": 1.1092289655938934,
+      "published_mujoco": 1.1092289655938934,
+      "difference": 0.0
+    },
+    {
+      "quantity": "flight time",
+      "unit": "s",
+      "engine": 0.18199999999997996,
+      "published_mujoco": 0.18199999999997996,
+      "difference": 0.0
+    },
+    {
+      "quantity": "push impulse",
+      "unit": "N s",
+      "engine": 132.48197600365907,
+      "published_mujoco": 132.48197600365907,
+      "difference": 0.0
+    },
+    {
+      "quantity": "push tracking rms",
+      "unit": "mm",
+      "engine": 0.6155307828610032,
+      "published_mujoco": 0.6155307828610032,
+      "difference": 0.0
+    },
+    {
+      "quantity": "landing peak force / mg",
+      "unit": "-",
+      "engine": 1.6634183804169396,
+      "published_mujoco": 1.6634183804169396,
+      "difference": 0.0
+    },
+    {
+      "quantity": "landing tracking max",
+      "unit": "mm",
+      "engine": 3.224355344191965,
+      "published_mujoco": 3.224355344191965,
+      "difference": 0.0
+    }
+  ],
+  "wall_time_s": 5.8,
+  "dt_s": 0.001
+}

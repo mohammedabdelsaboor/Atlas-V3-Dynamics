@@ -1,0 +1,178 @@
+{
+  "task": "walk",
+  "engine": "mujoco",
+  "completed": true,
+  "t_end_s": 17.19399999999803,
+  "measured": {
+    "swing": {
+      "l": 0.0023972364856640832,
+      "r": 0.002444312818816423
+    },
+    "touchdown": [
+      {
+        "side": "l",
+        "t_s": 5.501000000000172,
+        "delay_ms": 1.0000000001717524,
+        "pos_err_mm": 0.2171231657088438
+      },
+      {
+        "side": "l",
+        "t_s": 7.50100000000084,
+        "delay_ms": 1.0000000008396626,
+        "pos_err_mm": 0.21703987350467882
+      },
+      {
+        "side": "l",
+        "t_s": 9.501000000000174,
+        "delay_ms": 1.0000000001735287,
+        "pos_err_mm": 0.21704004281487174
+      },
+      {
+        "side": "l",
+        "t_s": 11.501999999999065,
+        "delay_ms": 1.9999999990645279,
+        "pos_err_mm": 0.2166580553696574
+      },
+      {
+        "side": "r",
+        "t_s": 4.501999999999838,
+        "delay_ms": 1.9999999998381313,
+        "pos_err_mm": 0.10757140394826656
+      },
+      {
+        "side": "r",
+        "t_s": 6.501000000000506,
+        "delay_ms": 1.0000000005057075,
+        "pos_err_mm": 0.21704173732180762
+      },
+      {
+        "side": "r",
+        "t_s": 8.501000000000728,
+        "delay_ms": 1.000000000727752,
+        "pos_err_mm": 0.2170376019286257
+      },
+      {
+        "side": "r",
+        "t_s": 10.501999999999619,
+        "delay_ms": 1.9999999996187512,
+        "pos_err_mm": 0.216924367360353
+      },
+      {
+        "side": "r",
+        "t_s": 12.50199999999851,
+        "delay_ms": 1.9999999985103045,
+        "pos_err_mm": 0.12101752940548104
+      }
+    ],
+    "com_err_max_mm": [
+      0.0831476649086893,
+      0.08985524560243402,
+      0.23317044271431442
+    ],
+    "com_err_rms_mm": [
+      0.03903964896424175,
+      0.017259683117064304,
+      0.14349526950715358
+    ],
+    "zmp_vs_reference_max_mm": 16.160028116239626,
+    "zmp_vs_reference_rms_mm": 3.2563959637060744,
+    "zmp_vs_plan_multibody_max_mm": 17.102364418650826,
+    "zmp_vs_plan_multibody_rms_mm": 2.503199001887251,
+    "stance_slip_speed_max_mm_s": 9.827739828768431,
+    "friction_ratio_max": 0.6374546121532986,
+    "tau_ratio_max": 1.0,
+    "tau_ratio_plan": 0.9225504968923298,
+    "knee_tau_vs_plan_single_support_rms_Nm": 4.261693260029589,
+    "knee_tau_vs_plan_single_support_max_Nm": 105.99418638071609,
+    "final_com_xy_m": [
+      1.637696858835184,
+      4.0307095669509685e-06
+    ],
+    "final_com_ref_xy_m": [
+      1.6376788503621535,
+      1.1041499376489822e-06
+    ],
+    "touchdowns": 9
+  },
+  "comparison": [
+    {
+      "quantity": "touchdowns",
+      "unit": "-",
+      "engine": 9.0,
+      "published_mujoco": 9.0,
+      "difference": 0.0
+    },
+    {
+      "quantity": "CoM error max x",
+      "unit": "mm",
+      "engine": 0.0831476649086893,
+      "published_mujoco": 0.0831476649086893,
+      "difference": 0.0
+    },
+    {
+      "quantity": "CoM error max y",
+      "unit": "mm",
+      "engine": 0.08985524560243402,
+      "published_mujoco": 0.08985524560243402,
+      "difference": 0.0
+    },
+    {
+      "quantity": "CoM error max z",
+      "unit": "mm",
+      "engine": 0.23317044271431442,
+      "published_mujoco": 0.23317044271431442,
+      "difference": 0.0
+    },
+    {
+      "quantity": "ZMP vs reference rms",
+      "unit": "mm",
+      "engine": 3.2563959637060744,
+      "published_mujoco": 3.2563959637060744,
+      "difference": 0.0
+    },
+    {
+      "quantity": "ZMP vs plan multibody rms",
+      "unit": "mm",
+      "engine": 2.503199001887251,
+      "published_mujoco": 2.503199001887251,
+      "difference": 0.0
+    },
+    {
+      "quantity": "swing foot error max l",
+      "unit": "mm",
+      "engine": 2.397236485664083,
+      "published_mujoco": 2.397236485664083,
+      "difference": 0.0
+    },
+    {
+      "quantity": "swing foot error max r",
+      "unit": "mm",
+      "engine": 2.4443128188164227,
+      "published_mujoco": 2.4443128188164227,
+      "difference": 0.0
+    },
+    {
+      "quantity": "stance slip speed max",
+      "unit": "mm/s",
+      "engine": 9.827739828768431,
+      "published_mujoco": 9.827739828768431,
+      "difference": 0.0
+    },
+    {
+      "quantity": "peak torque / limit",
+      "unit": "-",
+      "engine": 1.0,
+      "published_mujoco": 1.0,
+      "difference": 0.0
+    },
+    {
+      "quantity": "final CoM x",
+      "unit": "m",
+      "engine": 1.637696858835184,
+      "published_mujoco": 1.637696858835184,
+      "difference": 0.0
+    }
+  ],
+  "wall_time_s": 50.5,
+  "dt_s": 0.001
+}

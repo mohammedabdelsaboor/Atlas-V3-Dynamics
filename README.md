@@ -186,6 +186,16 @@ experiments (the knee is limited to 220 N·m) are tabulated in
 | Gazebo Harmonic + ROS 2 Jazzy | Full robot with sensors and ROS interfaces; position-controlled joints; open-loop gait |
 | MuJoCo 4.1 | Torque control at 1 kHz: balance, push recovery, walking, jump |
 | Pinocchio 4.1 | Kinematics, dynamics, centroidal momentum, IK, plans; the reference model |
+| Isaac Sim 5.1 (PhysX) | The same experiments and a ROS 2 scene; asset built and checked, simulation not run yet (needs an NVIDIA GPU), see [`isaac/`](isaac/README.md) |
+
+The [`isaac/`](isaac/README.md) folder converts the URDF to USD and runs the
+MuJoCo controllers unchanged with Isaac Sim as the physics engine. The
+controllers read the state from a MuJoCo copy that is never stepped, and only
+the physics changes. On the MuJoCo engine this runner gives every published
+number exactly. On Isaac Sim it has not been run, because the project machine
+has an AMD GPU and Isaac Sim's physics needs CUDA. No result in this README
+comes from Isaac Sim. Details and the model checks are in
+[note 9](docs/calculations/09_isaac_sim.md).
 
 Gazebo worlds (`src/atlas_description/sdf/worlds/`):
 
@@ -259,6 +269,7 @@ Atlas-V3-Dynamics/              colcon workspace root
 ├── demos/                      videos and images
 ├── docs/calculations/          derivations and comparisons, one note per topic
 ├── docs/guides/                Gazebo command reference, roadmap, model provenance
+├── isaac/                      Isaac Sim: URDF to USD, engine layer, experiment runner, ROS 2 scene
 ├── viewer/                     browser viewer (three.js) and recorded replays
 ├── assets/                     images used in this README
 └── tools/                      lint and capture utilities
@@ -304,6 +315,16 @@ python experiments/sensor_validation.py # uses results/data/sensor_capture.npz
 `experiments/sensor_capture.py` records a new sensor capture from Gazebo with
 the system Python of a sourced ROS 2 shell. See
 [`experiments/README.md`](experiments/README.md) for details.
+
+Isaac Sim (NVIDIA RTX GPU; setup in [`isaac/README.md`](isaac/README.md)):
+
+```bash
+~/isaacsim/python.sh isaac/convert_urdf.py                # URDF -> USD
+python isaac/check_usd_model.py                          # USD against URDF
+~/isaacsim/python.sh isaac/run.py --engine isaac --task all
+~/isaacsim/python.sh isaac/ros2_bridge.py --world sensors --fix-base
+python isaac/run.py --engine mujoco --task all           # the runner on MuJoCo, any machine
+```
 
 ## References
 

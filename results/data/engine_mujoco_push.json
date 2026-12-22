@@ -1,0 +1,28 @@
+{
+  "task": "push",
+  "engine": "mujoco",
+  "push_duration_s": 0.02,
+  "tolerance_N_s": 0.1,
+  "critical_impulse_N_s": {
+    "forward": 57.2265625,
+    "backward": 57.1484375
+  },
+  "comparison": [
+    {
+      "quantity": "critical impulse forward",
+      "unit": "N s",
+      "engine": 57.2265625,
+      "published_mujoco": 57.2265625,
+      "difference": 0.0
+    },
+    {
+      "quantity": "critical impulse backward",
+      "unit": "N s",
+      "engine": 57.1484375,
+      "published_mujoco": 57.1484375,
+      "difference": 0.0
+    }
+  ],
+  "wall_time_s": 22.9,
+  "dt_s": 0.001
+}

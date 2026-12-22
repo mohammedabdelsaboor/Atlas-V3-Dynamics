@@ -17,6 +17,7 @@ them (the simulations are deterministic).
 | [06_jump.md](06_jump.md) | Torque-limited vertical jump, flight, landing | `jump_experiment.py` |
 | [07_sensors.md](07_sensors.md) | Head lidar and depth camera against ray casting | `sensor_capture.py`, `sensor_validation.py` |
 | [08_walking.md](08_walking.md) | Closed-loop walking with a whole-body QP in MuJoCo | `walk_mujoco.py` |
+| [09_isaac_sim.md](09_isaac_sim.md) | Isaac Sim asset check, engine layer, PhysX settings (Isaac runs pending) | `isaac/check_usd_model.py`, `isaac/run.py` |
 
 Notation used throughout: $m$ total mass, $g = 9.81\ \mathrm{m/s^2}$, $c$ centre
 of mass (CoM), $p$ centre of pressure (CoP, equal to the ZMP on flat ground),

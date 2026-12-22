@@ -1,0 +1,9 @@
+# Packages the control library needs inside Isaac Sim's Python (3.11).
+# Install with Isaac Sim's numpy held fixed (see isaac/README.md, "Setup"):
+#   ~/isaacsim/python.sh -m pip freeze | grep -i "^numpy==" > /tmp/isaac_numpy.txt
+#   ~/isaacsim/python.sh -m pip install -r isaac/requirements.txt -c /tmp/isaac_numpy.txt
+mujoco>=3.3        # the controllers' state mirror (never stepped in Isaac runs)
+pin>=3.4           # Pinocchio
+osqp>=1.0          # whole-body QP (the 1.x API: setup(..., polishing=True))
+scipy
+matplotlib

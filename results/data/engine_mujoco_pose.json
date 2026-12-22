@@ -1,0 +1,44 @@
+{
+  "task": "pose",
+  "engine": "mujoco",
+  "t_hold_s": 3.0,
+  "gain_scale": 4.0,
+  "fell": false,
+  "weight_N": 1474.492050000001,
+  "fz_left_N": 736.9396253390357,
+  "fz_right_N": 737.4701626660338,
+  "fz_total_over_mg": 0.9999442099433963,
+  "joint_error_max_rad": 0.047566356601952214,
+  "com_shift_m": [
+    -0.01909839494467425,
+    -2.44042094184602e-06,
+    -0.002397363138870734
+  ],
+  "tilt_rad": 0.029600424720812687,
+  "comparison": [
+    {
+      "quantity": "left sole normal force",
+      "unit": "N",
+      "engine": 736.9396253390357,
+      "published_mujoco": 737.2460250000005,
+      "difference": -0.30639966096475746
+    },
+    {
+      "quantity": "right sole normal force",
+      "unit": "N",
+      "engine": 737.4701626660338,
+      "published_mujoco": 737.2460250000005,
+      "difference": 0.22413766603335716
+    },
+    {
+      "quantity": "total normal force / mg",
+      "unit": "-",
+      "engine": 0.9999442099433963,
+      "published_mujoco": 1.0,
+      "difference": -5.5790056603721716e-05
+    }
+  ],
+  "passed": true,
+  "wall_time_s": 1.0,
+  "dt_s": 0.001
+}

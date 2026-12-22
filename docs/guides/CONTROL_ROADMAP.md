@@ -7,7 +7,8 @@ of motion of the robot, and every result is checked against the equation it
 came from. The derivations are in [`docs/calculations`](../calculations).
 
 Tools: Pinocchio for the rigid-body algorithms, MuJoCo for the torque-level
-simulation, Gazebo Harmonic with ROS 2 Jazzy for the full robot with sensors.
+simulation, Gazebo Harmonic with ROS 2 Jazzy for the full robot with sensors,
+Isaac Sim 5.1 as a second physics engine (prepared, not yet run).
 
 ## Done
 
@@ -82,6 +83,15 @@ that adjusts the next footstep after a push. Check: recovery from pushes above
 the limits found with fixed footsteps in note 8 (36 N·s to the side of the
 stance foot, 38 N·s backward), with the step position against the
 capture-point prediction.
+
+### Isaac Sim runs
+
+The asset, the engine layer and the ROS 2 scene are in [`isaac/`](../../isaac/README.md),
+and the runner reproduces the MuJoCo results on the MuJoCo engine. Still to do,
+on a machine with an NVIDIA RTX GPU: run `isaac/run.py --engine isaac --task all`,
+fill the comparison table of [note 9](../calculations/09_isaac_sim.md), and check
+the ROS 2 topics of `isaac/ros2_bridge.py` against the Gazebo ones (sensor
+validation of note 7 on the Isaac lidar and camera).
 
 ### Walking in Gazebo
 
