@@ -37,7 +37,9 @@ control/
 │   ├── lipm.py        cart-table model and ZMP preview control
 │   ├── balance.py     ankle pendulum model and DCM balance controller
 │   ├── gait.py        footsteps, walking plan, multibody ZMP, CoM correction
-│   └── jump.py        posture family, thrust and landing plans, jump controller
+│   ├── jump.py        posture family, thrust and landing plans, jump controller
+│   ├── wbc.py         whole-body inverse-dynamics QP (OSQP)
+│   └── walking.py     closed-loop walking controller built on wbc.py
 ├── scripts/         hello_mujoco.py, hello_pinocchio.py, phase1_stand_squat.py
 └── tests/           test_dynamics_vs_mujoco.py
 ```

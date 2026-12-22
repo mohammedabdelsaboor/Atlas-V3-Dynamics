@@ -1,24 +1,33 @@
 #!/usr/bin/env bash
 # Re-record the README media from the 3D viewer itself:
-#   assets/viewer_demo.gif     README hero: two strides of the walk, full UI, 960x780
+#   assets/viewer_demo.gif     README hero: the recorded MuJoCo jump in slow motion, full UI, 960x780
 #   assets/viewer_preview.png  social-preview image of the Pages site (og:image), 1440x900
 #
-# Every frame is one headless-Firefox page load of viewer/?capture=shot&anim=walk&t=<s>.
+# Every frame is one headless-Firefox page load of viewer/?capture=shot&anim=<ANIM>&t=<s>.
 # In that mode the viewer renders the instant t, copies the WebGL canvas into an <img>
 # (--screenshot does not capture WebGL canvases), and holds the page's load event on
 # capture_server.py's /__wait__ until it is done, so the screenshot shows the finished
-# frame. The 37 page loads take about five minutes.
+# frame. Each page load takes about eight seconds.
 #
 # Needs: firefox, ffmpeg, python3, curl.
 # usage: tools/viewer_capture/make_readme_media.sh
-#   env: PORT (default 8777), FRAMES (36), OUT_GIF, OUT_PNG (default: the files in assets/)
+#   env: PORT (default 8777), OUT_GIF, OUT_PNG (default: the files in assets/)
+#        ANIM   motion or recorded run (default jump; walk, step, phase1, push, walk_plan)
+#        T0     motion time of the first frame [s] (default 1.9: the end of the crouch)
+#        FRAMES number of frames (default 45)
+#        SPEED  motion seconds per GIF second (default 0.4: slow motion)
+#        PREVIEW_T  motion time of the preview image (default 2.48: in flight)
 set -euo pipefail
 
 HERE=$(cd "$(dirname "$0")" && pwd)
 REPO=$(cd "$HERE/../.." && pwd)
 PORT=${PORT:-8777}
 FPS=15
-FRAMES=${FRAMES:-36}     # 36 frames at 15 fps = 2.4 s = two strides of the default gait (T = 1.2 s)
+ANIM=${ANIM:-jump}
+T0=${T0:-1.9}
+FRAMES=${FRAMES:-45}     # 45 frames at 15 fps and 0.4x = 1.2 s of motion: push, flight, landing
+SPEED=${SPEED:-0.4}
+PREVIEW_T=${PREVIEW_T:-2.48}
 CW=1280 CH=1040          # browser window for the GIF frames: tall enough to show the leg sliders
 GW=960                   # GIF width
 GH=$((CH * GW / CW))
@@ -59,10 +68,10 @@ shot() {
   mv "$WORK/shot.png" "$2"
 }
 
-echo "Recording $FRAMES frames of the walk (one page load each)..."
+echo "Recording $FRAMES frames of '$ANIM' (one page load each)..."
 for ((i = 0; i < FRAMES; i++)); do
-  t=$(python3 -c "print($i / $FPS)")
-  shot "http://127.0.0.1:$PORT/viewer/?capture=shot&anim=walk&t=$t" \
+  t=$(python3 -c "print(round($T0 + $i * $SPEED / $FPS, 4))")
+  shot "http://127.0.0.1:$PORT/viewer/?capture=shot&anim=$ANIM&t=$t" \
     "$WORK/frames/$(printf %03d "$i").png" "$CW,$CH"
   printf '\r  frame %d / %d' $((i + 1)) "$FRAMES"
 done
@@ -81,7 +90,7 @@ ffmpeg -v error -y -framerate "$FPS" -i "$WORK/frames/%03d.png" -i "$WORK/palett
   -loop 0 "$OUT_GIF"
 
 echo "Recording $OUT_PNG ..."
-shot "http://127.0.0.1:$PORT/viewer/?capture=shot&anim=walk&t=0.58" "$OUT_PNG" 1440,900
+shot "http://127.0.0.1:$PORT/viewer/?capture=shot&anim=$ANIM&t=$PREVIEW_T" "$OUT_PNG" 1440,900
 
 if [[ -s $WORK/server/console.log ]]; then
   echo "page errors:" >&2

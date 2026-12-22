@@ -9,5 +9,6 @@ numpy
 scipy
 matplotlib
 Pillow              # video frames and GIFs in experiments/
+osqp>=1.0           # QP solver of the whole-body controller
 
 pytest

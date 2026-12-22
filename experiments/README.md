@@ -14,10 +14,11 @@ Run from the repository root with the control environment
 ~/atlas-venv/bin/python experiments/balance_push.py          # ~80 s
 ~/atlas-venv/bin/python experiments/gait_preview.py          # ~20 s
 ~/atlas-venv/bin/python experiments/jump_experiment.py       # ~25 s
+~/atlas-venv/bin/python experiments/walk_mujoco.py           # ~4 min with the push test
 ~/atlas-venv/bin/python experiments/sensor_validation.py     # ~5 s, needs the capture below
 ```
 
-Add `--video` to `balance_push.py`, `gait_preview.py` and `jump_experiment.py`
+Add `--video` to `balance_push.py`, `gait_preview.py`, `jump_experiment.py` and `walk_mujoco.py`
 to render the videos (MuJoCo off-screen rendering, `MUJOCO_GL=egl`, and
 `ffmpeg`).
 
@@ -27,6 +28,7 @@ to render the videos (MuJoCo off-screen rendering, `MUJOCO_GL=egl`, and
 | `balance_push.py` | Critical push impulse and capture condition against the ankle-pendulum model | [04](../docs/calculations/04_balance_zmp.md) |
 | `gait_preview.py` | ZMP preview walking plan against the multibody ZMP; joint loads; CoM height | [05](../docs/calculations/05_gait.md) |
 | `jump_experiment.py` | Torque-limited vertical jump against its plan; ballistic flight; integration step | [06](../docs/calculations/06_jump.md) |
+| `walk_mujoco.py` | Closed-loop walking with the whole-body QP against the plan; push tolerance | [08](../docs/calculations/08_walking.md) |
 | `sensor_capture.py` | Records the head lidar and depth camera in Gazebo | [07](../docs/calculations/07_sensors.md) |
 | `sensor_validation.py` | Compares them with ray casting through the room geometry | [07](../docs/calculations/07_sensors.md) |
 

@@ -42,7 +42,7 @@ const friendly = (name) => {
 const POSE_CHIPS = [['zero', 'Zero (arms out)'], ['stand', 'Stand'], ['crouch', 'Crouch'], ['t_pose', 'Arms down'], ['wave', 'Wave']];
 const MOTION_CHIPS = [['walk', 'Walk'], ['step', 'Step in place'], ['phase1', 'Phase 1 squat']];
 // Recorded runs from experiments/ (viewer/replays/<key>.json): base pose + joint angles.
-const REPLAY_CHIPS = [['jump', 'Jump'], ['push', 'Push recovery'], ['walk_plan', 'Walking plan']];
+const REPLAY_CHIPS = [['jump', 'Jump'], ['push', 'Push recovery'], ['walk_mujoco', 'Walk (MuJoCo)'], ['walk_plan', 'Walking plan']];
 const REPLAY_HOLD = 1.0;     // s the last frame is held before the run loops
 const REPLAY_NOTE = 'Pelvis pose and joint angles recorded by the experiment scripts, played back as recorded.';
 
@@ -374,7 +374,7 @@ async function startReplay(key) {
   if (state.mode === 'replay' && state.replay?.key === key) return;
   let data;
   try {
-    if (!replayCache.has(key)) toast('Loading recorded run');
+    if (!replayCache.has(key) && !CAPTURE) toast('Loading recorded run');
     data = await loadReplay(key);
   } catch (err) {
     toast(`Could not load the recorded run (${err.message})`);
@@ -757,7 +757,7 @@ function syncUI() {
   }
 
   // HUD (URDF frame: x forward, y left, z up)
-  const modeText = state.mode === 'replay' ? `recorded · ${state.replay.label.toLowerCase()}`
+  const modeText = state.mode === 'replay' ? `recorded · ${state.replay.label}`
     : { manual: 'manual', walk: 'gait · walk', step: 'gait · step', phase1: 'Phase 1 schedule' }[state.mode];
   $('#h-mode').textContent = state.paused && state.mode !== 'manual' ? `${modeText} (paused)` : modeText;
   robot.root.getWorldPosition(_v);

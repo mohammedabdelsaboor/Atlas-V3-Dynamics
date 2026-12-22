@@ -56,7 +56,17 @@ Check: impulse, take-off state, apex and flight time against the plan and the
 ballistic equations; the integration error in flight against the semi-implicit
 Euler prediction ([note 6](../calculations/06_jump.md)).
 
-### 5. Sensors
+### 5. Closed-loop walking
+
+Whole-body inverse-dynamics QP (base dynamics, non-sliding contacts, friction
+pyramid, CoP inside the soles, torque limits) tracking the walking plan at
+1 kHz in MuJoCo.
+
+Check: nine steps without a fall; CoM within 0.23 mm of the plan; measured ZMP
+within 2.5 mm RMS of the plan's multibody ZMP; knee torques against the plan's
+inverse dynamics ([note 8](../calculations/08_walking.md)).
+
+### 6. Sensors
 
 Head lidar and depth camera in Gazebo, ROS 2 bridge, URDF frames, RViz view.
 
@@ -65,29 +75,13 @@ Check: ranges and depths against ray casting through the known room geometry
 
 ## Next
 
-### Closed-loop walking in MuJoCo
-
-The walking plan is verified kinematically and by inverse dynamics but is not
-yet executed in closed loop. The plan is a whole-body inverse-dynamics QP
-solved every millisecond:
-
-```math
-\min_{\dot v,\, w,\, \tau}\ \sum_i \lVert J_i \dot v + \dot J_i v - a_i^* \rVert^2_{W_i}
-\quad \text{s.t.}\quad M \dot v + h = S^\top \tau + J_c^\top w,\quad
-J_c \dot v + \dot J_c v = 0,\quad w \in \mathcal{K},\quad \lvert\tau\rvert \le \tau_{\max},
-```
-
-with tasks for the CoM (from the DCM of the plan), the swing foot, the trunk
-orientation and the posture, and linearised friction cones $\mathcal{K}$.
-Check: at least eight steps at 0.2 m/s; contact forces inside the friction cone;
-measured ZMP against the planned one.
-
 ### Re-planning
 
 Replace the fixed preview plan by a DCM or LIPM model-predictive step planner
 that adjusts the next footstep after a push. Check: recovery from pushes above
-the ankle-strategy limit of note 4 by stepping, with the step position against
-the capture-point prediction.
+the limits found with fixed footsteps in note 8 (36 N·s to the side of the
+stance foot, 38 N·s backward), with the step position against the
+capture-point prediction.
 
 ### Walking in Gazebo
 

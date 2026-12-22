@@ -13,6 +13,7 @@ and is overwritten when they run again.
 | `balance_*` | `balance_push.py` |
 | `gait_*` | `gait_preview.py` |
 | `jump_*` | `jump_experiment.py` |
+| `walk_*` | `walk_mujoco.py` |
 | `sensor_*` | `sensor_capture.py` (the `.npz` capture), `sensor_validation.py` |
 
 `graphs/` holds the figures (PNG, 200 dpi). In every figure the plan or

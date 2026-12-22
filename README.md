@@ -17,7 +17,7 @@
   <tr>
     <td align="center" width="33%"><img src="demos/jump.gif" alt="Vertical jump in MuJoCo" width="100%"><br><sub>Vertical jump, torque control at 1 kHz (MuJoCo)</sub></td>
     <td align="center" width="33%"><img src="demos/balance_push.gif" alt="Push recovery in MuJoCo" width="100%"><br><sub>Push recovery with the DCM ankle strategy (MuJoCo)</sub></td>
-    <td align="center" width="33%"><img src="demos/gait_plan.gif" alt="Walking plan playback" width="100%"><br><sub>ZMP preview walking plan (kinematic playback)</sub></td>
+    <td align="center" width="33%"><img src="demos/walk_mujoco.gif" alt="Closed-loop walking in MuJoCo" width="100%"><br><sub>Closed-loop walking with a whole-body QP (MuJoCo)</sub></td>
   </tr>
 </table>
 
@@ -31,8 +31,9 @@ lidar and depth camera, Pinocchio for every model-based calculation, and MuJoCo
 for torque-level control experiments. Before any controller is trusted, the
 Pinocchio and MuJoCo models are shown to agree to round-off. Four studies then
 compare simulation with prediction: push recovery by the ankle strategy, a
-walking plan by ZMP preview control, a torque-limited vertical jump, and the
-two range sensors against ray casting. In each case the governing equation is
+walking plan by ZMP preview control executed in closed loop by a whole-body
+QP controller, a torque-limited vertical jump, and the two range sensors
+against ray casting. In each case the governing equation is
 derived, its parameters are computed from the model, and the simulated result
 is compared with it quantitatively. All numbers, figures, videos and the
 browser replays are produced by scripts in this repository.
@@ -48,6 +49,9 @@ browser replays are produced by scripts in this repository.
 | Push recovery: capture-point condition | recover iff $\xi$ behind the CoP limit | 40 of 40 trials | [04](docs/calculations/04_balance_zmp.md) |
 | Walking plan: multibody ZMP against reference | 0 | 7.5 mm max, 2.3 mm RMS | [05](docs/calculations/05_gait.md) |
 | Walking plan: peak joint torque | below limit | 92 % of the knee limit | [05](docs/calculations/05_gait.md) |
+| Closed-loop walk: CoM against the plan | 0 | 0.23 mm max over 9 steps | [08](docs/calculations/08_walking.md) |
+| Closed-loop walk: measured ZMP | multibody ZMP of the plan | 2.5 mm RMS | [08](docs/calculations/08_walking.md) |
+| Closed-loop walk: knee torque, single support | plan inverse dynamics | 4.3 N·m RMS | [08](docs/calculations/08_walking.md) |
 | Jump: apex height | 1.1099 m (from the lift-off state) | 1.1092 m | [06](docs/calculations/06_jump.md) |
 | Jump: flight time | 0.183 s | 0.182 s | [06](docs/calculations/06_jump.md) |
 | Jump: push impulse | $m\,\Delta v$ = 132.8 N·s | 132.5 N·s | [06](docs/calculations/06_jump.md) |
@@ -66,9 +70,11 @@ meshes, rebuilds the kinematic tree with three.js, and draws the centre of mass
 against the support polygon.
 
 <p align="center">
-  <a href="https://mohammedabdelsaboor.github.io/Atlas-V3-Dynamics/?anim=walk">
-    <img src="assets/viewer_demo.gif" alt="The interactive 3D viewer with Atlas v3 walking" width="100%">
+  <a href="https://mohammedabdelsaboor.github.io/Atlas-V3-Dynamics/?anim=jump&amp;speed=0.4">
+    <img src="assets/viewer_demo.gif" alt="The interactive 3D viewer replaying the recorded MuJoCo jump in slow motion" width="100%">
   </a>
+  <br>
+  <sub>The recorded MuJoCo jump replayed in the viewer at 0.4× speed. Click to open it.</sub>
 </p>
 
 - Pose the 28 joints with sliders limited to the URDF joint ranges, or drag a
@@ -76,7 +82,8 @@ against the support polygon.
 - Play the named poses and the open-loop gait of the ROS scripts (section 4).
 - Replay the recorded runs of the experiments: the
   [jump](https://mohammedabdelsaboor.github.io/Atlas-V3-Dynamics/?anim=jump),
-  the [push recovery](https://mohammedabdelsaboor.github.io/Atlas-V3-Dynamics/?anim=push)
+  the [push recovery](https://mohammedabdelsaboor.github.io/Atlas-V3-Dynamics/?anim=push),
+  the [closed-loop walk](https://mohammedabdelsaboor.github.io/Atlas-V3-Dynamics/?anim=walk_mujoco)
   and the [walking plan](https://mohammedabdelsaboor.github.io/Atlas-V3-Dynamics/?anim=walk_plan).
   The pelvis pose and joint angles are played back exactly as recorded
   (`viewer/replays/*.json`); click or drag the time bar to seek.
@@ -93,7 +100,7 @@ against the support polygon.
 | Parameter | Example | Effect |
 |---|---|---|
 | `pose` | `?pose=crouch` | start in a pose: `zero`, `stand`, `crouch`, `t_pose`, `wave` |
-| `anim` | `?anim=jump` | start a motion: `walk`, `step`, `phase1`, or a recorded run: `jump`, `push`, `walk_plan` |
+| `anim` | `?anim=jump` | start a motion: `walk`, `step`, `phase1`, or a recorded run: `jump`, `push`, `walk_mujoco`, `walk_plan` |
 | `T`, `L`, `h` | `?anim=walk&L=0.2` | gait period [s], step length [m], step height [m] |
 | `speed`, `t` | `?anim=jump&speed=0.25` | playback speed; start (frozen) at time *t* [s] |
 | `az`, `el`, `dist` | `?az=90&el=10` | camera azimuth and elevation [deg], distance [m] |
@@ -138,7 +145,7 @@ experiments (the knee is limited to 220 N·m) are tabulated in
 | Engine | Purpose |
 |---|---|
 | Gazebo Harmonic + ROS 2 Jazzy | Full robot with sensors and ROS interfaces; position-controlled joints; open-loop gait |
-| MuJoCo 4.1 | Torque control at 1 kHz: balance, push recovery, jump |
+| MuJoCo 4.1 | Torque control at 1 kHz: balance, push recovery, walking, jump |
 | Pinocchio 4.1 | Kinematics, dynamics, centroidal momentum, IK, plans; the reference model |
 
 Gazebo worlds (`src/atlas_description/sdf/worlds/`):
@@ -195,10 +202,10 @@ the closed-loop work is in the MuJoCo studies. Full command reference:
 | Push recovery | Rigid ankle-pendulum model, DCM controller with saturated CoP, capture-point condition | [04](docs/calculations/04_balance_zmp.md) |
 | Walking plan | Footsteps, ZMP preview control (Kajita 2003), whole-body IK, multibody ZMP, second preview stage | [05](docs/calculations/05_gait.md) |
 | Vertical jump | Posture family with zero centroidal angular momentum, torque-limited thrust and landing, inverse-dynamics feed-forward | [06](docs/calculations/06_jump.md) |
+| Closed-loop walking | Whole-body inverse-dynamics QP (friction, CoP and torque limits) tracking the walking plan at 1 kHz; push tolerance | [08](docs/calculations/08_walking.md) |
 
-The walking plan is verified with the multibody ZMP and inverse dynamics, but
-it is not yet executed in closed loop; that and the next steps are listed in
-the [roadmap](docs/guides/CONTROL_ROADMAP.md).
+The next steps (footstep adjustment after a push, walking in Gazebo, footstep
+placement from the lidar) are listed in the [roadmap](docs/guides/CONTROL_ROADMAP.md).
 
 ## 6. Repository layout
 
@@ -250,6 +257,7 @@ python experiments/model_verification.py
 python experiments/balance_push.py      # add --video for demos/
 python experiments/gait_preview.py
 python experiments/jump_experiment.py
+python experiments/walk_mujoco.py       # closed-loop walk and push test, ~4 min
 python experiments/sensor_validation.py # uses results/data/sensor_capture.npz
 ```
 

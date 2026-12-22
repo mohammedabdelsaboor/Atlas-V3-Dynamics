@@ -5,9 +5,9 @@ Code: [`control/atlas_control/lipm.py`](../../control/atlas_control/lipm.py),
 Script: [`experiments/gait_preview.py`](../../experiments/gait_preview.py).
 Data: `results/data/gait_summary.json`, `gait_plan.csv`, `gait_design_sweep.csv`, `gait_joint_load.csv`.
 
-The walk is planned and checked against the full multibody model. It is not
-run in closed loop in MuJoCo; the video and the viewer replay are kinematic
-playbacks of the plan.
+The walk is planned and checked against the full multibody model here; the
+video and the `walk_plan` replay are kinematic playbacks of the plan. Note 8
+executes the plan in closed loop in MuJoCo.
 
 ## 5.1 Footsteps and ZMP reference
 

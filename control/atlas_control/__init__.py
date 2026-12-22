@@ -9,5 +9,7 @@ lipm        linear inverted pendulum and ZMP preview control
 balance     ankle-strategy DCM balance controller, push-recovery model
 gait        footsteps, ZMP preview walking plan, multibody ZMP
 jump        vertical jump planner and controller
+wbc         whole-body inverse-dynamics QP (contacts, friction, torque limits)
+walking     closed-loop walking: the QP tracking the walking plan
 """
 from .model import AtlasModel  # noqa: F401
