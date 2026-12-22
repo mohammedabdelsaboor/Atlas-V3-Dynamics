@@ -117,17 +117,18 @@ def main():
     if dflt.find("joint") is None:
         ET.SubElement(dflt, "joint", {"armature": "0.1", "damping": "1.0"})
 
-    # appearance only: light sky, 0.5 m checker floor (helps judge heights in videos)
+    # appearance only: white background and a white floor with a 0.5 m grid, the
+    # same figure style as the browser viewer (the grid helps judge heights in videos)
     asset = get_or_make("asset")
     ET.SubElement(asset, "texture", {
         "name": "sky", "type": "skybox", "builtin": "gradient",
-        "rgb1": "0.98 0.98 0.98", "rgb2": "0.80 0.84 0.90", "width": "256", "height": "256"})
+        "rgb1": "1 1 1", "rgb2": "1 1 1", "width": "256", "height": "256"})
     ET.SubElement(asset, "texture", {
         "name": "floor", "type": "2d", "builtin": "checker", "width": "256", "height": "256",
-        "rgb1": "0.86 0.87 0.89", "rgb2": "0.76 0.78 0.81", "mark": "edge",
-        "markrgb": "0.62 0.64 0.68"})
+        "rgb1": "0.80 0.80 0.79", "rgb2": "0.80 0.80 0.79", "mark": "edge",
+        "markrgb": "0.60 0.60 0.58"})
     ET.SubElement(asset, "material", {
-        "name": "floor", "texture": "floor", "texrepeat": "40 40", "reflectance": "0.05"})
+        "name": "floor", "texture": "floor", "texrepeat": "40 40", "reflectance": "0"})
 
     worldbody = get_or_make("worldbody")
     ET.SubElement(worldbody, "light", {

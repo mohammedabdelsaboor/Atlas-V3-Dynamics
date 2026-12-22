@@ -15,11 +15,14 @@
 
 <table>
   <tr>
-    <td align="center" width="33%"><img src="demos/jump.gif" alt="Vertical jump in MuJoCo" width="100%"><br><sub>Vertical jump, torque control at 1 kHz (MuJoCo)</sub></td>
-    <td align="center" width="33%"><img src="demos/balance_push.gif" alt="Push recovery in MuJoCo" width="100%"><br><sub>Push recovery with the DCM ankle strategy (MuJoCo)</sub></td>
-    <td align="center" width="33%"><img src="demos/walk_mujoco.gif" alt="Closed-loop walking in MuJoCo" width="100%"><br><sub>Closed-loop walking with a whole-body QP (MuJoCo)</sub></td>
+    <td align="center" width="33%"><a href="demos/jump.mp4"><img src="demos/jump.gif" alt="Vertical jump in MuJoCo" width="100%"></a><br><sub>(a) Vertical jump</sub></td>
+    <td align="center" width="33%"><a href="demos/balance_push.mp4"><img src="demos/balance_push.gif" alt="Push recovery in MuJoCo" width="100%"></a><br><sub>(b) Push recovery</sub></td>
+    <td align="center" width="33%"><a href="demos/walk_mujoco.mp4"><img src="demos/walk_mujoco.gif" alt="Closed-loop walking in MuJoCo" width="100%"></a><br><sub>(c) Closed-loop walking</sub></td>
   </tr>
 </table>
+<p align="center"><sub><b>Figure 1.</b> MuJoCo simulations under torque control at 1 kHz: (a) torque-limited vertical jump,
+(b) recovery from a 52 N·s push by the DCM ankle strategy, (c) walking executed by a whole-body QP controller.
+Click a panel for the full video (MP4); all videos are listed in <a href="#simulation-videos">Simulation videos</a>.</sub></p>
 
 ## Abstract
 
@@ -62,6 +65,27 @@ browser replays are produced by scripts in this repository.
 The derivations and the discussion of each comparison, including where and why
 simulation and model differ, are in [`docs/calculations`](docs/calculations).
 
+## Simulation videos
+
+Every video is rendered by the experiment script named in the table from the
+logged simulation state, in the same white figure style as the browser viewer.
+The GIFs in this README are short excerpts; click a link for the full MP4.
+
+| Video | Length | Content | Script | Note |
+|---|---|---|---|---|
+| [Vertical jump](demos/jump.mp4) | 10.4 s | real time, then the push-off, flight and landing at 0.25× speed | `experiments/jump_experiment.py --video` | [06](docs/calculations/06_jump.md) |
+| [Push recovery](demos/balance_push.mp4) | 7.4 s | pushes of 90 % of the critical impulse, forward and backward, with the heel-to-toe gauge of CoM, DCM and CoP limits | `experiments/balance_push.py --video` | [04](docs/calculations/04_balance_zmp.md) |
+| [Closed-loop walking](demos/walk_mujoco.mp4) | 17.2 s | nine steps (1.6 m) by the whole-body QP controller | `experiments/walk_mujoco.py --video` | [08](docs/calculations/08_walking.md) |
+| [Walking plan](demos/gait_plan.mp4) | 16.2 s | kinematic playback of the plan with a top view of ZMP reference, multibody ZMP and CoM (not a dynamic simulation) | `experiments/gait_preview.py --video` | [05](docs/calculations/05_gait.md) |
+
+<p align="center">
+  <a href="demos/gait_plan.mp4"><img src="demos/gait_plan.gif" alt="Kinematic playback of the walking plan" width="70%"></a>
+  <br>
+  <sub><b>Figure 2.</b> Walking plan from ZMP preview control and whole-body IK, played back kinematically.
+  The inset shows the ZMP reference (black), the multibody ZMP of the motion (orange) and the CoM (blue).
+  Figure 1(c) is the same plan executed in closed loop.</sub>
+</p>
+
 ## Interactive 3D viewer
 
 The [viewer](https://mohammedabdelsaboor.github.io/Atlas-V3-Dynamics/) runs in
@@ -69,7 +93,7 @@ the browser (WebGL, nothing to install). It parses this repository's URDF and
 meshes, rebuilds the kinematic tree with three.js, and draws the centre of mass
 against the support polygon. The page is laid out like a paper figure:
 
-- Figure 1 is the 3D scene, with a world-frame triad, a scale bar and a caption
+- Its Figure 1 is the 3D scene, with a world-frame triad, a scale bar and a caption
   that names the source script and the calculation note of what is shown.
 - Figure 2a is the ground plane seen from above: soles in contact, support
   polygon, planned footholds and the path of the CoM projection.
@@ -82,7 +106,7 @@ against the support polygon. The page is laid out like a paper figure:
     <img src="assets/viewer_demo.gif" alt="The interactive 3D viewer replaying the recorded MuJoCo jump in slow motion" width="100%">
   </a>
   <br>
-  <sub>The recorded MuJoCo jump replayed in the viewer at 0.4× speed. Click to open it.</sub>
+  <sub><b>Figure 3.</b> The viewer replaying the recorded MuJoCo jump at 0.4× speed. Click to open it.</sub>
 </p>
 
 - Pose the 28 joints with sliders limited to the URDF joint ranges, or drag a
@@ -127,10 +151,11 @@ the URDF or the meshes change.
 
 <table>
   <tr>
-    <td align="center" width="50%"><img src="assets/atlas_cad_model.png" alt="Atlas v3 CAD model" width="100%"><br><sub>Fig. 1. CAD model with iRobot hands.</sub></td>
-    <td align="center" width="50%"><img src="assets/atlas_rviz.png" alt="Atlas v3 in RViz2" width="100%"><br><sub>Fig. 2. URDF and TF tree in RViz2.</sub></td>
+    <td align="center" width="50%"><img src="assets/atlas_cad_model.png" alt="Atlas v3 CAD model" width="100%"><br><sub>(a) CAD model</sub></td>
+    <td align="center" width="50%"><img src="assets/atlas_rviz.png" alt="Atlas v3 in RViz2" width="100%"><br><sub>(b) RViz2</sub></td>
   </tr>
 </table>
+<p align="center"><sub><b>Figure 4.</b> (a) CAD model of Atlas v3 with iRobot hands; (b) the URDF and its TF tree in RViz2.</sub></p>
 
 The robot is a floating base (the pelvis) with 28 revolute joints: back
 `back_bkz/bky/bkx`, neck `neck_ry`, and per side the arm
@@ -150,7 +175,11 @@ experiments (the knee is limited to 220 N·m) are tabulated in
 
 ## 2. Simulation environments
 
-<p align="center"><img src="assets/atlas_gazebo_sim.png" alt="Atlas v3 in Gazebo Harmonic" width="70%"><br><sub>Fig. 3. Atlas v3 in Gazebo Harmonic (harnessed world).</sub></p>
+<p align="center">
+  <img src="assets/atlas_gazebo_sim.png" alt="Atlas v3 in Gazebo Harmonic" width="70%">
+  <br>
+  <sub><b>Figure 5.</b> Atlas v3 in Gazebo Harmonic, harnessed world (<code>world:=fixed</code>).</sub>
+</p>
 
 | Engine | Purpose |
 |---|---|
@@ -171,10 +200,11 @@ Gazebo worlds (`src/atlas_description/sdf/worlds/`):
 
 <table>
   <tr>
-    <td align="center" width="50%"><img src="demos/sensor_lidar_scan.png" alt="Head lidar scan of the sensor room" width="100%"><br><sub>Fig. 4. One head lidar scan of the sensor room.</sub></td>
-    <td align="center" width="50%"><img src="demos/sensor_camera_rgb.png" alt="Head camera image" width="100%"><br><sub>Fig. 5. Head camera colour image.</sub></td>
+    <td align="center" width="50%"><img src="demos/sensor_lidar_scan.png" alt="Head lidar scan of the sensor room" width="100%"><br><sub>(a) Head lidar</sub></td>
+    <td align="center" width="50%"><img src="demos/sensor_camera_rgb.png" alt="Head camera image" width="100%"><br><sub>(b) Head camera</sub></td>
   </tr>
 </table>
+<p align="center"><sub><b>Figure 6.</b> The sensor room seen by the head sensors in Gazebo: (a) one 900 × 16 lidar scan; (b) the colour image of the RGB-D camera.</sub></p>
 
 The head carries a 3D lidar (900 × 16 rays, 10 Hz, σ = 10 mm) and an RGB-D
 camera (640 × 480, 60° field of view, 15 Hz, σ = 5 mm). The ROS bridge
