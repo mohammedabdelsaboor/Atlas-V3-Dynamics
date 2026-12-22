@@ -362,7 +362,10 @@ and the model renders fully connected.
 
 The Atlas description files originate from the OSRF **drcsim** project
 (`drcsim_4.2_prerelease`) and the **team-vigir** `vigir_atlas_common` collection,
-subsequently ported to ROS 2 Jazzy and Gazebo Harmonic. See
+subsequently ported to ROS 2 Jazzy and Gazebo Harmonic. In particular, the base
+URDF was taken from
+[`team-vigir/vigir_atlas_common` → `atlas_description/urdf/atlas.urdf`](https://github.com/team-vigir/vigir_atlas_common/blob/master/atlas_description/urdf/atlas.urdf)
+and then modified for this project. See
 [`docs/UPSTREAM_PROVENANCE.md`](docs/UPSTREAM_PROVENANCE.md). Package code is released
 under **Apache-2.0** (see individual `package.xml` files); the original model assets
 retain their upstream licenses.
