@@ -77,12 +77,12 @@ for ((i = 0; i < FRAMES; i++)); do
 done
 echo
 
-# The red/green "CoM outside/inside support" colours cover too few pixels to win palette
+# The red/blue "CoM outside/inside support" colours cover too few pixels to win palette
 # entries of their own, so a swatch of both joins the palette pass (but not the GIF).
 echo "Encoding $OUT_GIF ..."
 ffmpeg -v error -y -framerate "$FPS" -i "$WORK/frames/%03d.png" \
-  -f lavfi -i "color=c=0xff6b6b:s=$((GW / 2))x$GH:r=$FPS:d=0.4" \
-  -f lavfi -i "color=c=0x39d98a:s=$((GW - GW / 2))x$GH:r=$FPS:d=0.4" \
+  -f lavfi -i "color=c=0xb3261e:s=$((GW / 2))x$GH:r=$FPS:d=0.4" \
+  -f lavfi -i "color=c=0x1f4e8c:s=$((GW - GW / 2))x$GH:r=$FPS:d=0.4" \
   -filter_complex "[0:v]scale=$GW:$GH:flags=lanczos,format=rgb24,setsar=1[f];[1:v][2:v]hstack,format=rgb24,setsar=1[s];[f][s]concat=n=2:v=1,palettegen=max_colors=256:stats_mode=full" \
   "$WORK/palette.png"
 ffmpeg -v error -y -framerate "$FPS" -i "$WORK/frames/%03d.png" -i "$WORK/palette.png" \

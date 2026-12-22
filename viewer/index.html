@@ -3,165 +3,171 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Atlas v3 · Interactive 3D Kinematics</title>
-<meta name="description" content="Interactive 3D viewer for the 28-DOF Atlas v3 humanoid: pose every joint, replay the open-loop gait and the recorded jump, push recovery and walking plan, and inspect the centre of mass and support polygon.">
+<title>Atlas v3 Humanoid: Interactive Kinematic Model</title>
+<meta name="description" content="Companion viewer of the Atlas-V3-Dynamics project: the 28-DOF Atlas v3 model built from its URDF, with the centre of mass against the support polygon, the open-loop gait and the recorded MuJoCo experiments (jump, push recovery, closed-loop walking).">
 <meta property="og:type" content="website">
-<meta property="og:title" content="Atlas v3 · Interactive 3D Kinematics">
-<meta property="og:description" content="Pose all 28 joints, replay the gait, and watch the centre of mass against the support polygon — in the browser.">
+<meta property="og:title" content="Atlas v3 Humanoid: Interactive Kinematic Model">
+<meta property="og:description" content="The 28-DOF Atlas v3 model in the browser: joint coordinates, centre of mass, support polygon and the recorded MuJoCo experiments.">
 <meta property="og:image" content="https://mohammedabdelsaboor.github.io/Atlas-V3-Dynamics/preview.png">
 <meta name="twitter:card" content="summary_large_image">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23121419'/%3E%3Cpath d='M32 10 50 54h-9l-3.6-9.5H26.6L23 54h-9zm0 15-4 11.5h8z' fill='%23ffb020'/%3E%3C/svg%3E">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' fill='%23fff'/%3E%3Ccircle cx='32' cy='32' r='24' fill='%23fff' stroke='%23111' stroke-width='4'/%3E%3Cpath d='M32 8a24 24 0 0 1 24 24H32zM32 56A24 24 0 0 1 8 32h24z' fill='%23111'/%3E%3C/svg%3E">
 <style>
   :root {
-    --bg: #0d0f13;
-    --glass: rgba(19, 22, 28, 0.82);
-    --line: rgba(255, 255, 255, 0.08);
-    --line-strong: rgba(255, 255, 255, 0.14);
-    --text: #e8ebf1;
-    --muted: #8d95a3;
-    --faint: #5d6573;
-    --accent: #ffb020;
-    --accent-soft: rgba(255, 176, 32, 0.16);
-    --ok: #39d98a;
-    --bad: #ff6b6b;
-    --radius: 14px;
-    --mono: ui-monospace, "JetBrains Mono", "SFMono-Regular", Menlo, Consolas, monospace;
-    color-scheme: dark;
+    --paper: #ffffff;
+    --ink: #1b1b1b;
+    --ink-2: #4a4a4a;
+    --ink-3: #7a7a7a;
+    --rule: #d9d9d4;
+    --rule-2: #ecece8;
+    --tint: #f6f6f3;
+    --blue: #1f4e8c;
+    --blue-tint: #e8eef7;
+    --red: #b3261e;
+    --serif: "Latin Modern Roman", "CMU Serif", "STIX Two Text", "Linux Libertine O", "Libertinus Serif", Georgia, "Times New Roman", serif;
+    --mono: "Latin Modern Mono", "CMU Typewriter Text", ui-monospace, "DejaVu Sans Mono", Menlo, Consolas, monospace;
+    color-scheme: light;
+    accent-color: var(--blue);
   }
   * { box-sizing: border-box; }
-  html, body {
-    margin: 0; height: 100%; overflow: hidden; background: var(--bg); color: var(--text);
-    font: 13px/1.45 Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-    -webkit-font-smoothing: antialiased;
-  }
-  #scene { position: fixed; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; outline: none; }
-  #snapshot { position: fixed; inset: 0; width: 100%; height: 100%; display: none; }
-  .glass {
-    background: var(--glass); border: 1px solid var(--line); border-radius: var(--radius);
-    backdrop-filter: blur(14px) saturate(1.15); -webkit-backdrop-filter: blur(14px) saturate(1.15);
-    box-shadow: 0 12px 40px rgba(0, 0, 0, 0.35);
-  }
-  button { font: inherit; color: inherit; }
-  a { color: var(--accent); text-decoration: none; }
+  html, body { margin: 0; height: 100%; background: var(--paper); color: var(--ink); }
+  body { font: 15px/1.45 var(--serif); font-variant-numeric: lining-nums; -webkit-font-smoothing: antialiased; }
+  a { color: var(--blue); text-decoration: none; }
   a:hover { text-decoration: underline; }
+  button { font: inherit; color: inherit; }
+  i.sym { font-style: italic; }
+  .num { font-family: var(--mono); font-size: 0.86em; }
 
-  /* --- brand (top-left) --- */
-  #brand { position: fixed; top: 16px; left: 16px; padding: 12px 16px 12px 14px; display: flex; gap: 12px; align-items: center; }
-  #brand .logo { width: 34px; height: 34px; border-radius: 9px; background: #1a1d24; display: grid; place-items: center; border: 1px solid var(--line); }
-  #brand .eyebrow { font-size: 10.5px; letter-spacing: .14em; text-transform: uppercase; color: var(--muted); }
-  #brand .title { font-size: 15px; font-weight: 650; letter-spacing: .01em; }
-  #brand .title b { color: var(--accent); font-weight: 650; }
-  #brand .gh { margin-left: 6px; display: grid; place-items: center; width: 30px; height: 30px; border-radius: 8px; border: 1px solid var(--line); color: var(--muted); }
-  #brand .gh:hover { color: var(--text); border-color: var(--line-strong); text-decoration: none; }
+  /* ---------------------------------------------------------------- page grid */
+  #page { height: 100%; display: grid; grid-template-rows: auto 1fr; }
+  #masthead { display: flex; align-items: flex-end; justify-content: space-between; gap: 24px; padding: 14px 24px 10px; border-bottom: 1.5px solid var(--ink); }
+  #masthead h1 { margin: 0; font-size: 22px; font-weight: 600; letter-spacing: 0.005em; }
+  #masthead .byline { margin-top: 2px; color: var(--ink-2); font-size: 14px; }
+  #masthead nav { display: flex; gap: 18px; font-size: 14px; white-space: nowrap; padding-bottom: 2px; }
+  #content { min-height: 0; display: grid; grid-template-columns: minmax(0, 1fr) 340px; }
+  body.nopanel #content { grid-template-columns: minmax(0, 1fr) 0; }
+  body.nopanel #panel { display: none; }
 
-  /* --- control panel (right) --- */
-  #panel { position: fixed; top: 16px; right: 16px; bottom: 16px; width: 344px; display: flex; flex-direction: column; overflow: hidden; transition: transform .25s ease, opacity .25s ease; }
-  #panel.hidden { transform: translateX(calc(100% + 24px)); opacity: 0; pointer-events: none; }
-  .panel-head { display: flex; align-items: center; justify-content: space-between; padding: 14px 16px 10px; border-bottom: 1px solid var(--line); }
-  .panel-head h1 { margin: 0; font-size: 14px; font-weight: 650; }
-  .panel-head .sub { color: var(--muted); font-size: 11.5px; }
-  .icon-btn { width: 30px; height: 30px; display: grid; place-items: center; border-radius: 8px; border: 1px solid var(--line); background: transparent; color: var(--muted); cursor: pointer; }
-  .icon-btn:hover { color: var(--text); border-color: var(--line-strong); }
-  .panel-body { overflow-y: auto; padding: 6px 16px 16px; scrollbar-width: thin; scrollbar-color: #2b313b transparent; }
-  .block { padding: 12px 0; border-bottom: 1px solid var(--line); }
-  .block:last-child { border-bottom: 0; }
-  .label { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; margin-bottom: 9px; font-size: 10.5px; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); }
-  .label .src { font: 10.5px var(--mono); letter-spacing: 0; text-transform: none; color: var(--faint); }
-  .chips { display: flex; flex-wrap: wrap; gap: 6px; }
-  .chip { padding: 6px 11px; border-radius: 999px; border: 1px solid var(--line-strong); background: rgba(255,255,255,.03); cursor: pointer; font-size: 12.5px; transition: background .15s, border-color .15s; }
-  .chip:hover { background: rgba(255,255,255,.07); }
-  .chip.active { background: var(--accent-soft); border-color: var(--accent); color: #ffd48a; }
-  .chip .play { font-size: 9px; margin-left: 4px; opacity: .8; }
+  #main { min-height: 0; overflow-y: auto; display: grid; grid-template-rows: minmax(420px, 1fr) auto auto; padding: 14px 20px 14px 24px; gap: 0; scrollbar-width: thin; }
 
-  .param { display: grid; grid-template-columns: 92px 1fr 58px; align-items: center; gap: 8px; margin-top: 8px; }
-  .param span { color: var(--muted); font-size: 12px; }
-  .param output { font: 11.5px var(--mono); text-align: right; color: var(--text); }
-  #gait-params { margin-top: 4px; }
+  /* Figure 1: the 3D scene */
+  #fig1 { position: relative; min-height: 260px; border: 1px solid var(--rule); background: var(--paper); }
+  #scene { position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; outline: none; }
+  #snapshot { position: absolute; inset: 0; width: 100%; height: 100%; display: none; }
+  #inset { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+  .panel-tag { position: absolute; top: 8px; left: 10px; font-size: 15px; pointer-events: none; }
+  #reopen { position: absolute; top: 8px; right: 8px; display: none; }
+  body.nopanel #reopen { display: block; }
+
+  .caption { margin: 7px 0 0; font-size: 13.5px; line-height: 1.4; color: var(--ink); }
+  .caption b { font-weight: 600; }
+  .caption .hint { color: var(--ink-3); }
+
+  /* Figure 2: plots + Table 1 */
+  #lower { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr) 312px; gap: 18px; margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--rule); }
+  .plot { position: relative; height: 150px; }
+  .plot canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+  .plot-head { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; font-size: 13.5px; margin-bottom: 2px; }
+  .plot-head select { font: 13px var(--serif); border: 1px solid var(--rule); background: var(--paper); padding: 0 4px; }
+  #lower .caption { font-size: 13px; margin-top: 4px; }
+
+  table.state { width: 100%; border-collapse: collapse; font-size: 13px; }
+  table.state td:first-child { white-space: nowrap; }
+  table.state caption { caption-side: top; text-align: left; font-size: 13.5px; padding-bottom: 4px; }
+  table.state thead th { border-top: 1.5px solid var(--ink); border-bottom: 1px solid var(--ink); font-weight: 600; text-align: left; padding: 3px 6px 3px 0; }
+  table.state td { padding: 2.5px 6px 2.5px 0; vertical-align: baseline; }
+  table.state tbody tr:last-child td { border-bottom: 1.5px solid var(--ink); }
+  table.state td:nth-child(2) { white-space: nowrap; }
+  table.state td:last-child, table.state th:last-child { text-align: right; padding-right: 0; }
+  table.state td.v { font-family: var(--mono); font-size: 12px; white-space: nowrap; }
+  .mark { display: inline-block; width: 9px; height: 9px; margin-right: 5px; vertical-align: 0; background: var(--blue); }
+  .mark.bad { background: var(--red); }
+
+  /* ---------------------------------------------------------------- side panel */
+  #panel { min-height: 0; overflow-y: auto; border-left: 1px solid var(--rule); padding: 6px 20px 24px; scrollbar-width: thin; }
+  .sec { padding: 12px 0 10px; border-bottom: 1px solid var(--rule-2); }
+  .sec:last-child { border-bottom: 0; }
+  .sec h2 { margin: 0 0 8px; font-size: 15px; font-weight: 600; display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
+  .sec h2 .n { margin-right: 6px; }
+  .sec h2 .src { font: 11.5px var(--mono); font-weight: 400; color: var(--ink-3); }
+  .opts { display: flex; flex-wrap: wrap; gap: 5px; }
+  .opt { padding: 3px 9px; border: 1px solid #bdbdb6; border-radius: 2px; background: var(--paper); cursor: pointer; font-size: 13.5px; }
+  .opt:hover { border-color: var(--ink-2); }
+  .opt.active { background: var(--ink); border-color: var(--ink); color: var(--paper); }
+  .small { font-size: 12.5px; color: var(--ink-2); margin-top: 6px; }
+  .tbtn { padding: 1px 7px; border: 1px solid var(--rule); border-radius: 2px; background: var(--paper); color: var(--ink-2); cursor: pointer; font: 12px var(--serif); }
+  .tbtn:hover { color: var(--ink); border-color: var(--ink-3); }
+  .tbtn:disabled { opacity: .45; cursor: default; }
+
+  .param { display: grid; grid-template-columns: 112px minmax(0, 1fr) 56px; align-items: center; gap: 8px; margin-top: 5px; font-size: 13.5px; }
+  .param input { width: 100%; min-width: 0; margin: 0; }
+  .param output { font: 12px var(--mono); text-align: right; }
   .param.off { opacity: .4; pointer-events: none; }
-  .mini:disabled { opacity: .4; cursor: default; }
+  #gait-params { margin-top: 6px; }
 
-  .phasebar { position: relative; height: 22px; margin-top: 12px; border-radius: 6px; background: rgba(255,255,255,.05); overflow: hidden; border: 1px solid var(--line); }
-  .phasebar .fill { position: absolute; inset: 0 auto 0 0; width: 0; background: linear-gradient(90deg, rgba(255,176,32,.08), rgba(255,176,32,.38)); }
-  .phasebar .mid { position: absolute; top: 0; bottom: 0; left: 50%; width: 1px; background: var(--line-strong); }
-  .phasebar .txt { position: absolute; inset: 0; display: flex; align-items: center; justify-content: space-between; padding: 0 9px; font: 11px var(--mono); color: var(--text); }
+  .timebar { position: relative; height: 20px; margin-top: 10px; border: 1px solid var(--rule); background: var(--tint); overflow: hidden; }
+  .timebar .fill { position: absolute; inset: 0 auto 0 0; width: 0; background: var(--blue-tint); border-right: 1.5px solid var(--blue); }
+  .timebar .txt { position: absolute; inset: 0; display: flex; align-items: center; justify-content: space-between; padding: 0 7px; font-size: 12.5px; }
+  .timebar .txt span:first-child { font: 11.5px var(--mono); }
+  .timebar.scrub { cursor: ew-resize; }
 
-  .note { margin-top: 8px; font-size: 11.5px; color: var(--muted); }
-  .phasebar.scrub { cursor: ew-resize; }
-  .toggles { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 10px; }
-  .toggle { display: flex; align-items: center; gap: 8px; cursor: pointer; user-select: none; font-size: 12.5px; color: #cfd4dc; }
-  .toggle input { appearance: none; -webkit-appearance: none; width: 28px; height: 16px; border-radius: 99px; background: #2a2f38; position: relative; cursor: pointer; flex: none; transition: background .15s; margin: 0; }
-  .toggle input::after { content: ""; position: absolute; top: 2px; left: 2px; width: 12px; height: 12px; border-radius: 50%; background: #8d95a3; transition: transform .15s, background .15s; }
-  .toggle input:checked { background: rgba(255,176,32,.45); }
-  .toggle input:checked::after { transform: translateX(12px); background: #fff; }
+  .checks { display: grid; grid-template-columns: 1fr 1fr; gap: 3px 10px; font-size: 13.5px; }
+  .checks label { display: flex; align-items: center; gap: 6px; cursor: pointer; user-select: none; }
+  .checks input { margin: 0; }
 
-  details.group { border: 1px solid var(--line); border-radius: 10px; margin-top: 8px; background: rgba(255,255,255,.015); }
-  details.group > summary { list-style: none; cursor: pointer; padding: 8px 10px; display: flex; justify-content: space-between; align-items: center; font-size: 12.5px; font-weight: 600; }
+  details.group { margin-top: 4px; }
+  details.group > summary { cursor: pointer; padding: 4px 0; font-size: 14px; display: flex; justify-content: space-between; list-style: none; }
   details.group > summary::-webkit-details-marker { display: none; }
-  details.group > summary .count { color: var(--faint); font: 11px var(--mono); }
-  details.group > summary::after { content: "▸"; color: var(--muted); transition: transform .15s; margin-left: 8px; }
-  details.group[open] > summary::after { transform: rotate(90deg); }
-  .group-body { padding: 2px 10px 10px; }
-  .jrow { display: grid; grid-template-columns: 1fr 56px; gap: 2px 8px; align-items: center; padding: 5px 0; border-radius: 6px; transition: background .3s; }
-  .jrow + .jrow { border-top: 1px dashed rgba(255,255,255,.05); }
-  .jrow .name { font-size: 12px; color: #d5d9e0; }
-  .jrow .name code { font: 10.5px var(--mono); color: var(--faint); margin-left: 6px; }
-  .jrow output { grid-row: span 2; font: 11.5px var(--mono); text-align: right; color: var(--text); }
-  .jrow input { grid-column: 1; }
-  .jrow.flash { background: var(--accent-soft); }
-  .jrow.hot .name { color: var(--accent); }
-
-  input[type=range] { -webkit-appearance: none; appearance: none; width: 100%; height: 16px; margin: 0; background: transparent; cursor: pointer; --p: 50%; }
-  input[type=range]:focus { outline: none; }
-  input[type=range]::-webkit-slider-runnable-track { height: 4px; border-radius: 4px; background: linear-gradient(90deg, var(--accent) var(--p), rgba(255,255,255,.12) var(--p)); }
-  input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; width: 13px; height: 13px; margin-top: -4.5px; border-radius: 50%; background: #fff; box-shadow: 0 0 0 3px rgba(255,176,32,.3); }
-  input[type=range]::-moz-range-track { height: 4px; border-radius: 4px; background: rgba(255,255,255,.12); }
-  input[type=range]::-moz-range-progress { height: 4px; border-radius: 4px; background: var(--accent); }
-  input[type=range]::-moz-range-thumb { width: 13px; height: 13px; border: 0; border-radius: 50%; background: #fff; box-shadow: 0 0 0 3px rgba(255,176,32,.3); }
+  details.group > summary::before { content: "\25B8"; color: var(--ink-3); margin-right: 6px; display: inline-block; transition: transform .12s; }
+  details.group[open] > summary::before { transform: rotate(90deg); }
+  details.group > summary .t { flex: 1; }
+  details.group > summary .count { color: var(--ink-3); font-size: 12.5px; }
+  .group-body { padding: 0 0 6px 14px; }
+  .jrow { display: grid; grid-template-columns: 1fr 58px; gap: 0 8px; align-items: center; padding: 3px 4px; margin: 0 -4px; transition: background .3s; }
+  .jrow .name { font-size: 13px; }
+  .jrow .name code { font: 11px var(--mono); color: var(--ink-3); margin-left: 6px; }
+  .jrow output { grid-row: span 2; font: 12px var(--mono); text-align: right; }
+  .jrow input { grid-column: 1; width: 100%; margin: 0; height: 16px; }
+  .jrow.flash { background: var(--blue-tint); }
+  .jrow.hot .name { color: var(--blue); }
+  input[type=range] { accent-color: var(--blue); }
 
   .actions { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 6px; }
-  .btn { padding: 8px 6px; border-radius: 9px; border: 1px solid var(--line-strong); background: rgba(255,255,255,.04); cursor: pointer; font-size: 12px; }
-  .btn:hover { background: rgba(255,255,255,.08); }
-  .mini { padding: 2px 8px; border-radius: 6px; border: 1px solid var(--line); background: transparent; color: var(--muted); cursor: pointer; font: 10.5px var(--mono); letter-spacing: 0; text-transform: none; }
-  .mini:hover { color: var(--text); }
+  .actions .opt { text-align: center; padding: 5px 4px; font-size: 13px; }
 
-  /* --- telemetry HUD (bottom-left) --- */
-  #hud { position: fixed; left: 16px; bottom: 16px; padding: 12px 14px; min-width: 268px; font: 11.5px var(--mono); }
-  #hud .row { display: flex; justify-content: space-between; gap: 18px; padding: 1.5px 0; }
-  #hud .k { color: var(--muted); }
-  #hud .v { color: var(--text); text-align: right; }
-  #hud .stab { margin-top: 7px; padding-top: 7px; border-top: 1px solid var(--line); display: flex; align-items: center; gap: 8px; }
-  #hud .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--ok); box-shadow: 0 0 10px var(--ok); flex: none; }
-  #hud .dot.bad { background: var(--bad); box-shadow: 0 0 10px var(--bad); }
-  #hint { position: fixed; left: 50%; bottom: 18px; transform: translateX(-50%); padding: 7px 14px; font-size: 11.5px; color: var(--muted); white-space: nowrap; }
-  #hint b { color: #cfd4dc; font-weight: 600; }
-
-  #tooltip { position: fixed; pointer-events: none; padding: 8px 10px; font-size: 12px; display: none; z-index: 5; max-width: 260px; }
-  #tooltip .t { font-weight: 650; }
-  #tooltip .j { font: 11px var(--mono); color: var(--muted); margin-top: 2px; }
-  #tooltip .h { font-size: 11px; color: var(--accent); margin-top: 4px; }
-
-  #toast { position: fixed; top: 22px; left: 50%; transform: translate(-50%, -12px); padding: 8px 14px; font-size: 12.5px; opacity: 0; transition: opacity .2s, transform .2s; pointer-events: none; z-index: 6; }
+  #tooltip { position: fixed; pointer-events: none; padding: 5px 8px; font-size: 13px; display: none; z-index: 5; max-width: 280px; background: var(--paper); border: 1px solid var(--ink-3); box-shadow: 0 2px 8px rgba(0,0,0,.08); }
+  #tooltip .j { font: 11.5px var(--mono); color: var(--ink-2); margin-top: 1px; }
+  #tooltip .h { font-size: 12px; color: var(--ink-3); margin-top: 2px; font-style: italic; }
+  #toast { position: fixed; top: 16px; left: 50%; transform: translate(-50%, -8px); padding: 6px 12px; font-size: 13.5px; opacity: 0; transition: opacity .2s, transform .2s; pointer-events: none; z-index: 6; background: var(--paper); border: 1px solid var(--ink); }
   #toast.show { opacity: 1; transform: translate(-50%, 0); }
-  #reopen { position: fixed; top: 16px; right: 16px; display: none; }
-  #reopen.show { display: grid; }
 
-  #loader { position: fixed; inset: 0; display: grid; place-items: center; background: var(--bg); z-index: 10; transition: opacity .4s; }
+  #loader { position: fixed; inset: 0; display: grid; place-items: center; background: var(--paper); z-index: 10; transition: opacity .4s; }
   #loader.done { opacity: 0; pointer-events: none; }
-  #loader .box { width: 300px; text-align: center; }
-  #loader .t { font-size: 13px; color: var(--muted); margin-bottom: 12px; }
-  #loader .bar { height: 3px; border-radius: 3px; background: #1f242c; overflow: hidden; }
-  #loader .bar i { display: block; height: 100%; width: 0; background: var(--accent); transition: width .2s; }
-  #loader .err { color: var(--bad); margin-top: 14px; font: 12px var(--mono); white-space: pre-wrap; text-align: left; }
+  #loader .box { width: 320px; text-align: center; }
+  #loader .t { font-size: 14px; color: var(--ink-2); margin-bottom: 10px; }
+  #loader .bar { height: 2px; background: var(--rule-2); overflow: hidden; }
+  #loader .bar i { display: block; height: 100%; width: 0; background: var(--ink); transition: width .2s; }
+  #loader .err { color: var(--red); margin-top: 14px; font: 12px var(--mono); white-space: pre-wrap; text-align: left; }
 
-  body.clean #brand, body.clean #panel, body.clean #hud, body.clean #hint, body.clean #reopen { display: none !important; }
+  /* ui=0: the 3D figure alone, full window */
+  body.clean #masthead, body.clean #panel, body.clean #lower, body.clean .caption, body.clean #reopen { display: none !important; }
+  body.clean #page { grid-template-rows: 1fr; height: 100vh !important; }
+  body.clean #content { grid-template-columns: 1fr; }
+  body.clean #main { padding: 0; grid-template-rows: 1fr; overflow: hidden; }
+  body.clean #fig1 { border: 0; }
 
-  @media (max-width: 1180px) { #hint { display: none; } }
-  @media (max-width: 760px) {
-    #panel { top: auto; left: 8px; right: 8px; bottom: 8px; width: auto; height: 46vh; }
-    #panel.hidden { transform: translateY(calc(100% + 24px)); }
-    #hud, #hint { display: none; }
-    #brand { top: 8px; left: 8px; padding: 9px 12px; }
-    #brand .eyebrow { display: none; }
+  @media (max-height: 820px) and (min-width: 901px) { .caption .hint { display: none; } }
+  @media (max-width: 1180px) { #lower { grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr); } #tablebox { grid-column: 1 / -1; } }
+  @media (max-width: 900px) {
+    html, body { height: auto; }
+    #page { height: auto; }
+    #masthead { flex-direction: column; align-items: flex-start; gap: 6px; padding: 12px 14px 8px; }
+    #masthead h1 { font-size: 19px; }
+    #content { grid-template-columns: 1fr !important; }
+    #main { padding: 10px 14px; grid-template-rows: 62vh auto auto; }
+    #lower { grid-template-columns: 1fr; }
+    #panel { border-left: 0; border-top: 1.5px solid var(--ink); overflow: visible; padding: 4px 14px 20px; }
+    body.nopanel #panel { display: block; }
+    #reopen, body.nopanel #reopen { display: none; }
   }
 </style>
 <script type="importmap">
@@ -174,104 +180,129 @@
 </script>
 </head>
 <body>
-<canvas id="scene" tabindex="0" aria-label="3D view of the Atlas v3 robot"></canvas>
-<img id="snapshot" alt="">
-
-<header id="brand" class="glass">
-  <div class="logo" aria-hidden="true">
-    <svg width="18" height="18" viewBox="0 0 64 64"><path d="M32 6 54 58H43l-4.3-11.4H25.3L21 58H10zm0 18-4.8 13.6h9.6z" fill="#ffb020"/></svg>
-  </div>
-  <div>
-    <div class="eyebrow">Atlas V3 Dynamics</div>
-    <div class="title">Atlas v3 · <b>28-DOF</b> interactive kinematics</div>
-  </div>
-  <a class="gh" href="https://github.com/mohammedabdelsaboor/Atlas-V3-Dynamics" title="Source on GitHub" target="_blank" rel="noopener">
-    <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8"/></svg>
-  </a>
-</header>
-
-<aside id="panel" class="glass" aria-label="Controls">
-  <div class="panel-head">
+<div id="page">
+  <header id="masthead">
     <div>
-      <h1>Controls</h1>
-      <div class="sub">Pose, animate and inspect the robot</div>
+      <h1>Atlas v3 Humanoid: Interactive Kinematic Model</h1>
+      <div class="byline">Companion viewer of <i>Atlas-V3-Dynamics</i> · 28 actuated joints on a floating base, <span id="mass-line">150.3 kg</span> · M. Abdelsabour</div>
     </div>
-    <button class="icon-btn" id="collapse" title="Hide panel (H)" aria-label="Hide panel">
-      <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M6 3l5 5-5 5"/></svg>
-    </button>
+    <nav>
+      <a href="https://github.com/mohammedabdelsaboor/Atlas-V3-Dynamics#readme" target="_blank" rel="noopener">Project</a>
+      <a href="https://github.com/mohammedabdelsaboor/Atlas-V3-Dynamics/tree/main/docs/calculations" target="_blank" rel="noopener">Calculation notes</a>
+      <a href="https://github.com/mohammedabdelsaboor/Atlas-V3-Dynamics/tree/main/viewer" target="_blank" rel="noopener">Viewer source</a>
+    </nav>
+  </header>
+
+  <div id="content">
+    <main id="main">
+      <figure id="fig1" style="margin:0" aria-label="Figure 1">
+        <canvas id="scene" tabindex="0" aria-label="3D view of the Atlas v3 robot"></canvas>
+        <img id="snapshot" alt="">
+        <canvas id="inset" aria-hidden="true"></canvas>
+        <button class="tbtn" id="reopen" title="Show the control panel (H)">Show controls</button>
+      </figure>
+      <p class="caption" id="caption1"><b>Figure 1.</b> <span id="cap-text"></span> <span class="hint">Drag to orbit, right-drag to pan, scroll to zoom; drag a link to rotate its parent joint. Keys: Space pause, R reset view, H hide controls.</span></p>
+
+      <section id="lower">
+        <div>
+          <div class="plot-head"><span><b>Figure 2a.</b> Ground plane, top view</span></div>
+          <div class="plot"><canvas id="plot-top"></canvas></div>
+          <p class="caption">Soles in contact (grey), support polygon (blue; red when the CoM leaves it) and CoM projection with its path.</p>
+        </div>
+        <div>
+          <div class="plot-head">
+            <span><b>Figure 2b.</b> <span id="ts-title">Centre of mass</span></span>
+            <select id="ts-sel" aria-label="Quantity plotted in Figure 2b">
+              <option value="cx">c_x, forward</option>
+              <option value="cy">c_y, lateral</option>
+              <option value="cz">c_z, height</option>
+              <option value="d">d, margin</option>
+            </select>
+          </div>
+          <div class="plot"><canvas id="plot-ts"></canvas></div>
+          <p class="caption" id="ts-cap"></p>
+        </div>
+        <div id="tablebox">
+          <table class="state" aria-live="polite">
+            <caption><b>Table 1.</b> Current state in the world frame (<i>x</i> forward, <i>y</i> left, <i>z</i> up).</caption>
+            <thead><tr><th>Quantity</th><th></th><th>Value</th></tr></thead>
+            <tbody>
+              <tr><td>Time [s]</td><td><i>t</i></td><td class="v" id="h-time">–</td></tr>
+              <tr><td>Pelvis height [m]</td><td><i>z</i><sub>p</sub></td><td class="v" id="h-pelvis">–</td></tr>
+              <tr><td>Centre of mass [m]</td><td><b>c</b></td><td class="v" id="h-com">–</td></tr>
+              <tr><td>Support</td><td></td><td id="h-support">–</td></tr>
+              <tr><td>Stability margin [cm]</td><td><i>d</i></td><td class="v" id="h-margin">–</td></tr>
+              <tr><td>Total mass [kg]</td><td><i>m</i></td><td class="v" id="h-mass">–</td></tr>
+            </tbody>
+          </table>
+          <p class="caption"><i>d</i>: signed distance from the CoM projection to the polygon edge, positive inside.</p>
+        </div>
+      </section>
+    </main>
+
+    <aside id="panel" aria-label="Controls">
+      <section class="sec">
+        <h2><span><span class="n">1</span>Configuration</span><span class="src">control_atlas.py</span></h2>
+        <div class="opts" id="poses"></div>
+      </section>
+
+      <section class="sec">
+        <h2><span><span class="n">2</span>Kinematic motions</span><button class="tbtn" id="playpause" title="Play / pause (Space)">pause</button></h2>
+        <div class="opts" id="anims"></div>
+        <div id="gait-params">
+          <label class="param"><span>stride period <i>T</i></span><input type="range" id="p-T" min="0.6" max="2.4" step="0.05"><output id="o-T"></output></label>
+          <label class="param"><span>step length <i>L</i></span><input type="range" id="p-L" min="0" max="0.25" step="0.005"><output id="o-L"></output></label>
+          <label class="param"><span>step height <i>h</i></span><input type="range" id="p-h" min="0" max="0.12" step="0.002"><output id="o-h"></output></label>
+          <label class="param"><span>playback rate</span><input type="range" id="p-speed" min="0.1" max="2" step="0.05"><output id="o-speed"></output></label>
+        </div>
+      </section>
+
+      <section class="sec">
+        <h2><span><span class="n">3</span>Recorded experiments</span><span class="src">experiments/</span></h2>
+        <div class="opts" id="replays"></div>
+        <div class="small" id="replay-note"></div>
+        <div class="timebar" title="Gait phase, or time of a recorded run (click or drag to seek)">
+          <div class="fill" id="phase-fill"></div>
+          <div class="txt"><span id="phase-left">–</span><span id="phase-right"></span></div>
+        </div>
+      </section>
+
+      <section class="sec">
+        <h2><span><span class="n">4</span>Display</span></h2>
+        <div class="checks">
+          <label><input type="checkbox" id="t-com" checked> CoM and support</label>
+          <label><input type="checkbox" id="t-axes"> Joint axes</label>
+          <label><input type="checkbox" id="t-frame" checked> World frame</label>
+          <label><input type="checkbox" id="t-mirror"> Mirror left/right</label>
+          <label><input type="checkbox" id="t-harness"> Fix pelvis height</label>
+          <label><input type="checkbox" id="t-wire"> Wireframe</label>
+          <label><input type="checkbox" id="t-rotate"> Rotate view</label>
+        </div>
+      </section>
+
+      <section class="sec">
+        <h2><span><span class="n">5</span>Joint coordinates <i>q</i></span><button class="tbtn" id="zero-all" title="Set every joint to 0">set q = 0</button></h2>
+        <div id="joint-groups"></div>
+      </section>
+
+      <section class="sec">
+        <div class="actions">
+          <button class="opt" id="copy-pose" title="Copy the current joint angles as a Python dict">Copy q</button>
+          <button class="opt" id="share" title="Copy a link to this exact pose">Link to pose</button>
+          <button class="opt" id="reset-view" title="Reset camera (R)">Reset view</button>
+        </div>
+        <div class="small">Collapse with <span class="tbtn" style="cursor:default">H</span> to enlarge Figure 1. <a href="#" id="collapse">Hide controls</a></div>
+      </section>
+    </aside>
   </div>
-  <div class="panel-body">
-    <section class="block">
-      <div class="label">Poses <span class="src">control_atlas.py</span></div>
-      <div class="chips" id="poses"></div>
-    </section>
+</div>
 
-    <section class="block">
-      <div class="label">Motions <button class="mini" id="playpause" title="Play / pause (Space)">❚❚ pause</button></div>
-      <div class="chips" id="anims"></div>
-      <div id="gait-params">
-        <label class="param"><span>stride T</span><input type="range" id="p-T" min="0.6" max="2.4" step="0.05"><output id="o-T"></output></label>
-        <label class="param"><span>step length L</span><input type="range" id="p-L" min="0" max="0.25" step="0.005"><output id="o-L"></output></label>
-        <label class="param"><span>step height h</span><input type="range" id="p-h" min="0" max="0.12" step="0.002"><output id="o-h"></output></label>
-        <label class="param"><span>playback</span><input type="range" id="p-speed" min="0.1" max="2" step="0.05"><output id="o-speed"></output></label>
-      </div>
-      <div class="phasebar" title="Gait phase φ = (t mod T) / T; for a recorded run, click or drag to seek">
-        <div class="fill" id="phase-fill"></div><div class="mid"></div>
-        <div class="txt"><span id="phase-left">φ —</span><span id="phase-right"></span></div>
-      </div>
-    </section>
-
-    <section class="block">
-      <div class="label">Recorded runs <span class="src">experiments/</span></div>
-      <div class="chips" id="replays"></div>
-      <div class="note" id="replay-note"></div>
-    </section>
-
-    <section class="block">
-      <div class="label">Display</div>
-      <div class="toggles">
-        <label class="toggle"><input type="checkbox" id="t-com" checked> CoM &amp; support</label>
-        <label class="toggle"><input type="checkbox" id="t-axes"> Joint axes</label>
-        <label class="toggle"><input type="checkbox" id="t-mirror"> Mirror L↔R</label>
-        <label class="toggle"><input type="checkbox" id="t-harness"> Harness pelvis</label>
-        <label class="toggle"><input type="checkbox" id="t-rotate"> Auto-rotate</label>
-        <label class="toggle"><input type="checkbox" id="t-wire"> Wireframe</label>
-      </div>
-    </section>
-
-    <section class="block">
-      <div class="label">Joints · 28 DOF <button class="mini" id="zero-all" title="Set every joint to 0">zero all</button></div>
-      <div id="joint-groups"></div>
-    </section>
-
-    <section class="block">
-      <div class="actions">
-        <button class="btn" id="copy-pose" title="Copy the current joint angles as a Python dict">Copy pose</button>
-        <button class="btn" id="share" title="Copy a link to this exact pose">Share link</button>
-        <button class="btn" id="reset-view" title="Reset camera (R)">Reset view</button>
-      </div>
-    </section>
-  </div>
-</aside>
-<button class="icon-btn glass" id="reopen" title="Show panel (H)" aria-label="Show panel">
-  <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M10 3L5 8l5 5"/></svg>
-</button>
-
-<footer id="hud" class="glass" aria-live="polite">
-  <div class="row"><span class="k">mode</span><span class="v" id="h-mode">—</span></div>
-  <div class="row"><span class="k">pelvis height</span><span class="v" id="h-pelvis">—</span></div>
-  <div class="row"><span class="k">CoM (x, y, z)</span><span class="v" id="h-com">—</span></div>
-  <div class="row"><span class="k">support</span><span class="v" id="h-support">—</span></div>
-  <div class="row"><span class="k">mass</span><span class="v" id="h-mass">—</span></div>
-  <div class="stab"><span class="dot" id="h-dot"></span><span id="h-stab">—</span></div>
-</footer>
-<div id="hint" class="glass"><b>Drag</b> orbit · <b>Right-drag</b> pan · <b>Scroll</b> zoom · <b>Drag a limb</b> to bend its joint</div>
-<div id="tooltip" class="glass"></div>
-<div id="toast" class="glass"></div>
+<div id="tooltip"></div>
+<div id="toast"></div>
 
 <div id="loader">
   <div class="box">
-    <div class="t" id="loader-text">Loading Atlas v3…</div>
+    <div class="t" id="loader-text">Loading the Atlas v3 model</div>
     <div class="bar"><i id="loader-bar"></i></div>
     <div class="err" id="loader-err"></div>
   </div>

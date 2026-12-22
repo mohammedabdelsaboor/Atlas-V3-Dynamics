@@ -45,14 +45,26 @@ const MOTION_CHIPS = [['walk', 'Walk'], ['step', 'Step in place'], ['phase1', 'P
 const REPLAY_CHIPS = [['jump', 'Jump'], ['push', 'Push recovery'], ['walk_mujoco', 'Walk (MuJoCo)'], ['walk_plan', 'Walking plan']];
 const REPLAY_HOLD = 1.0;     // s the last frame is held before the run loops
 const REPLAY_NOTE = 'Pelvis pose and joint angles recorded by the experiment scripts, played back as recorded.';
+// calculation note that derives and discusses each recorded run
+const DOCS = 'https://github.com/mohammedabdelsaboor/Atlas-V3-Dynamics/blob/main/docs/calculations/';
+const REPLAY_DOC = {
+  jump: ['06_jump.md', 'Note 6'], push: ['04_balance_zmp.md', 'Note 4'],
+  walk_mujoco: ['08_walking.md', 'Note 8'], walk_plan: ['05_gait.md', 'Note 5'],
+};
+// quantity first shown in Figure 2b for each mode (the user's own choice wins)
+const TS_DEFAULT = { jump: 'cz', push: 'cx', walk_mujoco: 'cy', walk_plan: 'cy', walk: 'cy', step: 'cy', phase1: 'cz', manual: 'cz' };
+const TS_WINDOW = 6;         // s of history shown for kinematic motions
 
-const COLORS = { ok: 0x39d98a, bad: 0xff6b6b, accent: 0xffb020 };
+// Figure colours: one blue for "inside / nominal", one red for "outside / applied push"
+const INK = '#1b1b1b';
+const CSS = { blue: '#1f4e8c', red: '#b3261e', grey: '#7a7a7a', rule: '#d9d9d4', faint: '#ecece8', foot: '#d4d4ce' };
+const COLORS = { ok: 0x1f4e8c, bad: 0xb3261e, accent: 0x1f4e8c };
 const PALETTE = {
-  frame: { color: 0x8a939f, metalness: 0.55, roughness: 0.38 },   // pelvis, torso
-  limb: { color: 0x40464f, metalness: 0.45, roughness: 0.42 },    // thighs, shins, arms
-  joint: { color: 0x262a31, metalness: 0.35, roughness: 0.5 },    // hip/ankle housings
-  end: { color: 0x17191d, metalness: 0.1, roughness: 0.78 },      // feet, hands
-  head: { color: 0x59616c, metalness: 0.3, roughness: 0.34 },
+  frame: { color: 0xc3c6cb, metalness: 0.2, roughness: 0.5 },     // pelvis, torso
+  limb: { color: 0x9ca1a8, metalness: 0.2, roughness: 0.52 },     // thighs, shins, arms
+  joint: { color: 0x6a6f77, metalness: 0.15, roughness: 0.56 },   // hip/ankle housings
+  end: { color: 0x45484d, metalness: 0.05, roughness: 0.8 },      // feet, hands
+  head: { color: 0xadb2b9, metalness: 0.15, roughness: 0.46 },
 };
 const paletteFor = (link) => (
   /foot|hand/.test(link) ? 'end'
@@ -80,18 +92,18 @@ const canvas = $('#scene');
 const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, preserveDrawingBuffer: !!CAPTURE });
 renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
 renderer.outputColorSpace = THREE.SRGBColorSpace;
-renderer.toneMapping = THREE.ACESFilmicToneMapping;
-renderer.toneMappingExposure = 1.05;
+renderer.toneMapping = THREE.NeutralToneMapping;
+renderer.toneMappingExposure = 1.0;
 renderer.shadowMap.enabled = true;
 renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 
-const BG = 0x0d0f13;
+const BG = 0xffffff;
 const scene = new THREE.Scene();
 scene.background = new THREE.Color(BG);
-scene.fog = new THREE.Fog(BG, 7, 20);
+scene.fog = new THREE.Fog(BG, 6, 15);
 const pmrem = new THREE.PMREMGenerator(renderer);
 scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
-scene.environmentIntensity = 0.55;
+scene.environmentIntensity = 0.45;
 
 const camera = new THREE.PerspectiveCamera(36, 1, 0.05, 60);
 const controls = new OrbitControls(camera, canvas);
@@ -103,8 +115,8 @@ controls.maxPolarAngle = Math.PI * 0.495;
 controls.autoRotateSpeed = 0.9;
 const VIEW = { az: 32, el: 12, dist: 3.9, target: new THREE.Vector3(0, 0.88, 0) };
 
-scene.add(new THREE.HemisphereLight(0xdde6ff, 0x1a1d24, 0.75));
-const key = new THREE.DirectionalLight(0xffffff, 2.5);
+scene.add(new THREE.HemisphereLight(0xffffff, 0xd8d8d2, 1.1));
+const key = new THREE.DirectionalLight(0xffffff, 2.2);
 key.position.set(3.2, 6, 2.6);
 key.castShadow = true;
 key.shadow.mapSize.set(2048, 2048);
@@ -112,21 +124,20 @@ Object.assign(key.shadow.camera, { left: -2.4, right: 2.4, top: 2.4, bottom: -2.
 key.shadow.bias = -0.0004;
 key.shadow.normalBias = 0.02;
 scene.add(key);
-const rim = new THREE.DirectionalLight(0xa9c8ff, 1.2);
-rim.position.set(-4, 3.2, -3);
-scene.add(rim);
+const fill = new THREE.DirectionalLight(0xffffff, 0.7);
+fill.position.set(-4, 3.2, -3);
+scene.add(fill);
 
-const ground = new THREE.Mesh(
-  new THREE.CircleGeometry(30, 96),
-  new THREE.MeshStandardMaterial({ color: 0x14171c, roughness: 0.96, metalness: 0 }));
+// white floor that only shows shadows, with a metric grid: 0.1 m minor, 1 m major lines
+const ground = new THREE.Mesh(new THREE.PlaneGeometry(40, 40), new THREE.ShadowMaterial({ opacity: 0.16 }));
 ground.rotation.x = -Math.PI / 2;
 ground.receiveShadow = true;
 scene.add(ground);
-const grid = new THREE.GridHelper(24, 50, 0x3b4251, 0x222731);
-grid.material.transparent = true;
-grid.material.opacity = 0.6;
-grid.position.y = 0.0006;
-scene.add(grid);
+const gridMinor = new THREE.GridHelper(12, 120, 0xe9e9e5, 0xe9e9e5);
+gridMinor.position.y = 0.0005;
+const gridMajor = new THREE.GridHelper(12, 12, 0xbdbdb6, 0xbdbdb6);
+gridMajor.position.y = 0.0008;
+scene.add(gridMinor, gridMajor);
 
 // URDF is Z-up; three.js is Y-up. Everything robot-related lives under `world`.
 const world = new THREE.Group();
@@ -142,14 +153,30 @@ const hullLine = new THREE.LineLoop(
   new THREE.LineBasicMaterial({ color: COLORS.ok, transparent: true, opacity: 0.95 }));
 const hullFill = new THREE.Mesh(
   new THREE.BufferGeometry().setAttribute('position', new THREE.BufferAttribute(new Float32Array(MAXP * 9), 3)),
-  new THREE.MeshBasicMaterial({ color: COLORS.ok, transparent: true, opacity: 0.14, side: THREE.DoubleSide, depthWrite: false }));
-const comBall = new THREE.Mesh(
-  new THREE.SphereGeometry(0.032, 24, 16),
-  new THREE.MeshBasicMaterial({ color: COLORS.accent, depthTest: false, transparent: true }));
+  new THREE.MeshBasicMaterial({ color: COLORS.ok, transparent: true, opacity: 0.1, side: THREE.DoubleSide, depthWrite: false }));
+// the usual centre-of-mass symbol: a circle with two opposite quadrants filled
+function comTexture() {
+  const c = document.createElement('canvas');
+  c.width = c.height = 128;
+  const g = c.getContext('2d');
+  const r = 54;
+  g.translate(64, 64);
+  g.fillStyle = '#fff';
+  g.beginPath(); g.arc(0, 0, r, 0, 2 * Math.PI); g.fill();
+  g.fillStyle = INK;
+  for (const a of [0, Math.PI]) { g.beginPath(); g.moveTo(0, 0); g.arc(0, 0, r, a - Math.PI / 2, a); g.closePath(); g.fill(); }
+  g.lineWidth = 8; g.strokeStyle = INK;
+  g.beginPath(); g.arc(0, 0, r, 0, 2 * Math.PI); g.stroke();
+  const t = new THREE.CanvasTexture(c);
+  t.colorSpace = THREE.SRGBColorSpace;
+  return t;
+}
+const comBall = new THREE.Sprite(new THREE.SpriteMaterial({ map: comTexture(), depthTest: false, transparent: true }));
+comBall.scale.setScalar(0.07);
 comBall.renderOrder = 20;
 const comLine = new THREE.Line(
   new THREE.BufferGeometry().setAttribute('position', new THREE.BufferAttribute(new Float32Array(6), 3)),
-  new THREE.LineDashedMaterial({ color: COLORS.accent, dashSize: 0.035, gapSize: 0.025, depthTest: false, transparent: true, opacity: 0.85 }));
+  new THREE.LineDashedMaterial({ color: 0x1b1b1b, dashSize: 0.035, gapSize: 0.025, depthTest: false, transparent: true, opacity: 0.75 }));
 comLine.renderOrder = 19;
 const comMark = new THREE.Mesh(
   new THREE.RingGeometry(0.022, 0.04, 40),
@@ -281,6 +308,9 @@ const state = {
 };
 const replayCache = new Map();
 const follow = { x: 0 };     // camera shift along x applied by a following replay
+// Figure 2: CoM history of kinematic motions (plot clock, not wall time) and the plotted quantity
+const history = [];
+const plot = { clock: 0, qty: 'cz', userQty: false, hover: null };
 let robot = null;
 let JOINT_ORDER = [];
 let tween = null;            // pose-to-pose transition
@@ -338,6 +368,8 @@ function startMotion(mode) {
   state.t = 0;
   state.paused = false;
   state.activePose = null;
+  history.length = 0;
+  setPlotQty();
   refreshChips();
 }
 function stopMotion() {
@@ -346,6 +378,8 @@ function stopMotion() {
   state.mode = 'manual';
   state.info = null;
   blend = null;
+  history.length = 0;
+  setPlotQty();
   refreshChips();
 }
 function motionSample(t) {
@@ -396,9 +430,37 @@ async function startReplay(key) {
   let minY = Infinity;
   for (const f of feet) minY = Math.min(minY, _box.setFromObject(f, true).min.y);
   data.ground = -minY;
+  data.series = replaySeries(data);
   buildFootprints(data);
+  setPlotQty();
   $('#replay-note').textContent = data.source;
   refreshChips();
+}
+
+// CoM and support margin at every recorded frame, for Figure 2 (URDF frame)
+function replaySeries(data) {
+  const n = data.frames.length;
+  const S = { t: new Float32Array(n), cx: new Float32Array(n), cy: new Float32Array(n), cz: new Float32Array(n), d: new Float32Array(n) };
+  const c = new THREE.Vector3();
+  for (let i = 0; i < n; i++) {
+    const t = i / data.rate_hz;
+    applyReplayFrame(data, t);
+    world.position.set(0, data.ground, 0);
+    world.updateMatrixWorld(true);
+    computeCoM(c);
+    const sp = supportPolygon();
+    S.t[i] = t;
+    S.cx[i] = c.x; S.cy[i] = -c.z; S.cz[i] = c.y;
+    S.d[i] = sp.hull.length >= 3 ? polygonMargin(sp.hull, c.x, c.z) : NaN;
+  }
+  applyReplayFrame(data, 0);
+  return S;
+}
+
+function setPlotQty() {
+  if (plot.userQty) return;
+  plot.qty = TS_DEFAULT[state.mode === 'replay' ? state.replay.key : state.mode] ?? 'cz';
+  $('#ts-sel').value = plot.qty;
 }
 
 function leaveReplay() {
@@ -440,7 +502,7 @@ function replayPhase(data, t) {
 // footprints of a planned walk, drawn on the floor
 const footprints = new THREE.Group();
 scene.add(footprints);
-const footMat = new THREE.MeshBasicMaterial({ color: 0x8d95a3, transparent: true, opacity: 0.22, depthWrite: false });
+const footMat = new THREE.MeshBasicMaterial({ color: 0x8a8a84, transparent: true, opacity: 0.25, depthWrite: false });
 function buildFootprints(data) {
   footprints.clear();
   if (!data.footprints?.length || !data.sole_size) return;
@@ -600,7 +662,7 @@ function buildUI() {
   const poses = $('#poses');
   for (const [key, label] of POSE_CHIPS) {
     const b = document.createElement('button');
-    b.className = 'chip';
+    b.className = 'opt';
     b.textContent = label;
     b.title = `control_atlas.py pose "${key}"`;
     b.dataset.pose = key;
@@ -610,8 +672,8 @@ function buildUI() {
   const anims = $('#anims');
   for (const [key, label] of MOTION_CHIPS) {
     const b = document.createElement('button');
-    b.className = 'chip';
-    b.innerHTML = `${label}<span class="play">▶</span>`;
+    b.className = 'opt';
+    b.textContent = label;
     b.dataset.motion = key;
     b.onclick = () => (state.mode === key ? stopMotion() : startMotion(key));
     anims.append(b);
@@ -619,14 +681,14 @@ function buildUI() {
   const runs = $('#replays');
   for (const [key, label] of REPLAY_CHIPS) {
     const b = document.createElement('button');
-    b.className = 'chip';
-    b.innerHTML = `${label}<span class="play">▶</span>`;
+    b.className = 'opt';
+    b.textContent = label;
     b.dataset.replay = key;
     b.onclick = () => (state.mode === 'replay' && state.replay?.key === key ? stopMotion() : startReplay(key));
     runs.append(b);
   }
   $('#replay-note').textContent = REPLAY_NOTE;
-  for (const bar of document.querySelectorAll('.phasebar')) {
+  for (const bar of document.querySelectorAll('.timebar')) {
     const scrub = (ev) => {
       if (state.mode !== 'replay') return;
       const r = bar.getBoundingClientRect();
@@ -645,7 +707,7 @@ function buildUI() {
     const det = document.createElement('details');
     det.className = 'group';
     if (gi === 3) det.open = true;   // left leg open by default
-    det.innerHTML = `<summary>${g.title}<span class="count">${g.joints.length} DOF</span></summary><div class="group-body"></div>`;
+    det.innerHTML = `<summary><span class="t">${g.title}</span><span class="count">${g.joints.length} DOF</span></summary><div class="group-body"></div>`;
     const body = det.querySelector('.group-body');
     for (const name of g.joints) {
       const J = robot.joints.get(name);
@@ -681,6 +743,8 @@ function buildUI() {
   bindParam('L', (v) => `${v.toFixed(3)} m`, () => state.gait.L, (v) => { state.gait.L = v; });
   bindParam('h', (v) => `${v.toFixed(3)} m`, () => state.gait.h, (v) => { state.gait.h = v; });
   bindParam('speed', (v) => `${v.toFixed(2)}×`, () => state.speed, (v) => { state.speed = v; });
+  $('#ts-sel').onchange = (e) => { plot.qty = e.target.value; plot.userQty = true; };
+  bindPlotPointer();
 
   $('#playpause').onclick = togglePause;
   $('#zero-all').onclick = () => goToPose('zero');
@@ -689,13 +753,15 @@ function buildUI() {
   $('#t-mirror').onchange = (e) => { state.mirror = e.target.checked; };
   $('#t-harness').onchange = (e) => { state.harness = e.target.checked; state.harnessY = world.position.y; };
   $('#t-rotate').onchange = (e) => { controls.autoRotate = e.target.checked; };
+  $('#t-frame').onchange = (e) => { inset.show = e.target.checked; };
   $('#t-wire').onchange = (e) => { for (const m of robot.meshes) m.material.wireframe = e.target.checked; };
   $('#copy-pose').onclick = copyPose;
   $('#share').onclick = shareLink;
   $('#reset-view').onclick = () => setView(VIEW);
-  $('#collapse').onclick = () => togglePanel(false);
+  $('#collapse').onclick = (e) => { e.preventDefault(); togglePanel(false); };
   $('#reopen').onclick = () => togglePanel(true);
-  $('#h-mass').textContent = `${totalMass.toFixed(1)} kg`;
+  $('#h-mass').textContent = totalMass.toFixed(1);
+  $('#mass-line').textContent = `${totalMass.toFixed(1)} kg`;
   refreshChips();
 }
 
@@ -703,10 +769,10 @@ function refreshChips() {
   for (const b of document.querySelectorAll('[data-pose]')) b.classList.toggle('active', state.activePose === b.dataset.pose);
   for (const b of document.querySelectorAll('[data-motion]')) b.classList.toggle('active', state.mode === b.dataset.motion);
   for (const b of document.querySelectorAll('[data-replay]')) b.classList.toggle('active', state.mode === 'replay' && state.replay?.key === b.dataset.replay);
-  for (const bar of document.querySelectorAll('.phasebar')) bar.classList.toggle('scrub', state.mode === 'replay');
+  for (const bar of document.querySelectorAll('.timebar')) bar.classList.toggle('scrub', state.mode === 'replay');
   const gait = state.mode === 'walk' || state.mode === 'step';
   for (const id of ['T', 'L', 'h']) $(`#p-${id}`).closest('.param').classList.toggle('off', !gait);
-  $('#playpause').textContent = state.paused ? '▶ play' : '❚❚ pause';
+  $('#playpause').textContent = state.paused ? 'play' : 'pause';
   $('#playpause').disabled = state.mode === 'manual';
 }
 
@@ -717,8 +783,7 @@ function togglePause() {
 }
 
 function togglePanel(show) {
-  $('#panel').classList.toggle('hidden', !show);
-  $('#reopen').classList.toggle('show', !show);
+  document.body.classList.toggle('nopanel', !show);
   resize();
 }
 
@@ -728,54 +793,100 @@ function syncUI() {
     if (Math.abs(q - r.last) < 1e-5) continue;
     r.last = q;
     r.input.value = q;
-    r.out.textContent = `${(q * DEG).toFixed(1)}°`;
+    r.out.textContent = `${(Math.abs(q * DEG) < 0.05 ? 0 : q * DEG).toFixed(1)}°`;
     r.input.style.setProperty('--p', `${((q - r.input.min) / (r.input.max - r.input.min)) * 100}%`);
   }
 
-  // phase bar
+  // time bar
   const fill = $('#phase-fill');
   if (state.mode === 'replay') {
     const R = state.replay;
     const tt = replayTime(R, state.t);
     fill.style.width = `${(tt / R.duration_s) * 100}%`;
-    $('#phase-left').textContent = `t ${tt.toFixed(2)} / ${R.duration_s.toFixed(1)} s`;
+    $('#phase-left').textContent = `t = ${tt.toFixed(2)} / ${R.duration_s.toFixed(1)} s`;
     $('#phase-right').textContent = replayPhase(R, tt);
   } else if (state.mode === 'walk' || state.mode === 'step') {
     const { phase, swing } = state.info ?? { phase: 0, swing: 'right' };
     fill.style.width = `${phase * 100}%`;
-    $('#phase-left').textContent = `φ ${phase.toFixed(2)}`;
-    $('#phase-right').textContent = swing === 'right' ? 'R swing · L stance' : 'L swing · R stance';
+    $('#phase-left').textContent = `φ = ${phase.toFixed(2)}`;
+    $('#phase-right').textContent = swing === 'right' ? 'right swing, left stance' : 'left swing, right stance';
   } else if (state.mode === 'phase1') {
     const tt = ((state.t % PHASE1_PERIOD) + PHASE1_PERIOD) % PHASE1_PERIOD;
     fill.style.width = `${(tt / PHASE1_PERIOD) * 100}%`;
-    $('#phase-left').textContent = `t ${tt.toFixed(1)} / ${PHASE1_PERIOD} s`;
+    $('#phase-left').textContent = `t = ${tt.toFixed(1)} / ${PHASE1_PERIOD} s`;
     $('#phase-right').textContent = state.info?.stage ?? '';
   } else {
     fill.style.width = '0%';
-    $('#phase-left').textContent = 'manual';
-    $('#phase-right').textContent = 'pick a motion to animate';
+    $('#phase-left').textContent = 'static';
+    $('#phase-right').textContent = 'choose a motion or a recorded run';
   }
 
-  // HUD (URDF frame: x forward, y left, z up)
-  const modeText = state.mode === 'replay' ? `recorded · ${state.replay.label}`
-    : { manual: 'manual', walk: 'gait · walk', step: 'gait · step', phase1: 'Phase 1 schedule' }[state.mode];
-  $('#h-mode').textContent = state.paused && state.mode !== 'manual' ? `${modeText} (paused)` : modeText;
+  // Table 1 (URDF frame: x forward, y left, z up)
+  $('#h-time').textContent = state.mode === 'replay' ? replayTime(state.replay, state.t).toFixed(3)
+    : state.mode === 'manual' ? '–' : state.t.toFixed(3);
   robot.root.getWorldPosition(_v);
-  $('#h-pelvis').textContent = `${_v.y.toFixed(3)} m`;
-  $('#h-com').textContent = `${com.x.toFixed(3)}, ${(-com.z).toFixed(3)}, ${com.y.toFixed(3)}`;
+  $('#h-pelvis').textContent = _v.y.toFixed(3);
+  const f3 = (v) => (Math.abs(v) < 5e-4 ? 0 : v).toFixed(3);
+  $('#h-com').textContent = `(${f3(com.x)}, ${f3(-com.z)}, ${f3(com.y)})`;
   const sp = lastSupport;
   const [l, r] = sp.contact;
-  $('#h-support').textContent = l && r ? 'double' : l ? 'single · left' : r ? 'single · right' : 'none';
-  const dot = $('#h-dot');
+  $('#h-support').textContent = l && r ? 'double' : l ? 'single, left' : r ? 'single, right' : 'none (flight)';
+  const mg = $('#h-margin');
   if (sp.margin === null) {
-    dot.classList.add('bad');
-    $('#h-stab').textContent = state.harness ? 'harnessed · feet off the ground' : 'no support polygon';
-  } else if (sp.margin >= 0) {
-    dot.classList.remove('bad');
-    $('#h-stab').textContent = `CoM inside support · margin ${(sp.margin * 100).toFixed(1)} cm`;
+    mg.innerHTML = 'undefined';
   } else {
-    dot.classList.add('bad');
-    $('#h-stab').textContent = `CoM outside support by ${(-sp.margin * 100).toFixed(1)} cm`;
+    const inside = sp.margin >= 0;
+    mg.innerHTML = `<span class="mark${inside ? '' : ' bad'}"></span>${sp.margin >= 0 ? '+' : '−'}${Math.abs(sp.margin * 100).toFixed(1)} (${inside ? 'inside' : 'outside'})`;
+  }
+  updateCaptions();
+}
+
+// Figure captions: rebuilt only when what they describe changes
+const caps = { k1: '', k2: '' };
+function updateCaptions() {
+  const fmt = (v, d) => Number(v).toFixed(d);
+  let k1, html1;
+  if (state.mode === 'replay') {
+    const R = state.replay;
+    const [file, note] = REPLAY_DOC[R.key] ?? [];
+    k1 = `r|${R.key}|${state.speed}`;
+    const src = R.source.replace(/(experiments\/[\w.]+\.py)/g,
+      (m) => `<a href="${DOCS.replace('docs/calculations/', '')}${m}" target="_blank" rel="noopener">${m}</a>`);
+    html1 = `${R.label}: ${src}. Pelvis pose and joint angles recorded at ${R.rate_hz} Hz over ${fmt(R.duration_s, 1)} s, played back as recorded`
+      + `${state.speed !== 1 ? ` at ${fmt(state.speed, 2)}× speed` : ''}.`
+      + `${R.pushes?.length ? ' The red arrow marks each applied push.' : ''}`
+      + `${R.footprints?.length ? ' Grey rectangles are the planned footholds.' : ''}`
+      + ` The CoM symbol marks the centre of mass, the dashed line its ground projection, the blue polygon the support polygon.`
+      + `${file ? ` Derivation and results: <a href="${DOCS}${file}" target="_blank" rel="noopener">${note}</a>.` : ''}`;
+  } else if (state.mode === 'walk' || state.mode === 'step') {
+    const g = state.gait;
+    k1 = `g|${state.mode}|${g.T}|${g.L}|${g.h}|${state.speed}`;
+    html1 = `Open-loop ${state.mode === 'walk' ? 'walking' : 'stepping-in-place'} gait of the ROS scripts with stride period <i>T</i> = ${fmt(g.T, 2)} s,`
+      + ` step length <i>L</i> = ${fmt(state.mode === 'walk' ? g.L : 0, 3)} m and step height <i>h</i> = ${fmt(g.h, 3)} m.`
+      + ' The stance foot is held on the floor; this is kinematic playback and no dynamics are simulated, so the CoM may leave the support polygon (red).'
+      + ` Closed-loop walking in MuJoCo: <a href="${DOCS}08_walking.md" target="_blank" rel="noopener">Note 8</a>.`;
+  } else if (state.mode === 'phase1') {
+    k1 = 'p1';
+    html1 = 'Phase 1 balancing schedule (stand, squat, lateral sway), kinematic playback of the joint trajectories with both feet on the floor.'
+      + ` The balance controller that tracks it is described in <a href="${DOCS}04_balance_zmp.md" target="_blank" rel="noopener">Note 4</a>.`;
+  } else {
+    const label = POSE_CHIPS.find(([key]) => key === state.activePose)?.[1];
+    k1 = `m|${state.activePose}`;
+    html1 = `Atlas v3 in a static configuration <i>q</i>${label ? ` (${label.toLowerCase()})` : ''}, rendered from the URDF meshes with the feet on the floor.`
+      + ' The CoM symbol marks the centre of mass, the dashed line its ground projection; the support polygon is the convex hull of the soles in contact,'
+      + ' blue while the projection lies inside it and red otherwise.';
+  }
+  if (k1 !== caps.k1) { caps.k1 = k1; $('#cap-text').innerHTML = html1; }
+
+  const Q = QTY[plot.qty];
+  const k2 = `${state.mode}|${state.replay?.key}|${plot.qty}`;
+  if (k2 !== caps.k2) {
+    caps.k2 = k2;
+    $('#ts-title').textContent = Q.title;
+    $('#ts-cap').innerHTML = (state.mode === 'replay'
+      ? `Whole recorded run; shaded bands are its phases and the blue line the current time (click to seek).`
+      : `Last ${TS_WINDOW} s of the motion; <i>t</i> = 0 is the present instant.`)
+      + (plot.qty === 'd' ? ' Dashed line: <i>d</i> = 0, the edge of the support polygon.' : '');
   }
 }
 
@@ -804,6 +915,375 @@ function shareLink() {
   const url = `${location.origin}${location.pathname}#q=${q}`;
   history.replaceState(null, '', `#q=${q}`);
   copyText(url, 'Link to this pose copied');
+}
+
+// ---------------------------------------------------------------- figures (2D canvases)
+// quantities of Figure 2b: symbol, subscript, unit, scale from metres
+const QTY = {
+  cx: { sym: 'c', sub: 'x', unit: 'm', k: 1, title: 'Forward CoM position', minSpan: 0.02 },
+  cy: { sym: 'c', sub: 'y', unit: 'm', k: 1, title: 'Lateral CoM position', minSpan: 0.02 },
+  cz: { sym: 'c', sub: 'z', unit: 'm', k: 1, title: 'CoM height', minSpan: 0.02 },
+  d: { sym: 'd', sub: '', unit: 'cm', k: 100, title: 'Stability margin', minSpan: 2 },
+};
+const SERIF = getComputedStyle(document.documentElement).getPropertyValue('--serif').trim() || 'serif';
+const MONO = getComputedStyle(document.documentElement).getPropertyValue('--mono').trim() || 'monospace';
+const inset = { show: true };
+
+function canvas2d(cv) {
+  const W = Math.max(1, Math.round(cv.clientWidth));
+  const H = Math.max(1, Math.round(cv.clientHeight));
+  const dpr = Math.min(devicePixelRatio || 1, 2);
+  if (cv.width !== Math.round(W * dpr) || cv.height !== Math.round(H * dpr)) {
+    cv.width = Math.round(W * dpr);
+    cv.height = Math.round(H * dpr);
+  }
+  const g = cv.getContext('2d');
+  g.setTransform(dpr, 0, 0, dpr, 0, 0);
+  g.clearRect(0, 0, W, H);
+  return { g, W, H };
+}
+
+// tick positions with a 1, 2, 2.5 or 5 x 10^k step
+function ticks(lo, hi, n) {
+  const raw = (hi - lo) / Math.max(1, n);
+  const p = 10 ** Math.floor(Math.log10(raw));
+  const step = [1, 2, 2.5, 5, 10].map((m) => m * p).find((v) => v >= raw) ?? 10 * p;
+  const out = [];
+  for (let v = Math.ceil(lo / step - 1e-9) * step; v <= hi + 1e-9; v += step) out.push(Math.abs(v) < step * 1e-6 ? 0 : v);
+  const dec = Math.max(0, -Math.floor(Math.log10(step) + 1e-9) + (String(step / p).includes('.') ? 1 : 0));
+  return { list: out, dec };
+}
+
+// italic symbol with an upright subscript, e.g. c_z; returns the width drawn
+function symbol(g, x, y, sym, sub, size, align = 'left') {
+  g.font = `italic ${size}px ${SERIF}`;
+  const w1 = g.measureText(sym).width;
+  g.font = `${size * 0.72}px ${SERIF}`;
+  const w2 = sub ? g.measureText(sub).width : 0;
+  const x0 = align === 'center' ? x - (w1 + w2) / 2 : align === 'right' ? x - w1 - w2 : x;
+  g.textAlign = 'left';
+  g.font = `italic ${size}px ${SERIF}`;
+  g.fillText(sym, x0, y);
+  if (sub) { g.font = `${size * 0.72}px ${SERIF}`; g.fillText(sub, x0 + w1 + 0.5, y + size * 0.25); }
+  return w1 + w2;
+}
+
+function axisLabel(g, x, y, sym, sub, unit, size, align, rotate = false) {
+  g.save();
+  g.translate(x, y);
+  if (rotate) g.rotate(-Math.PI / 2);
+  g.font = `${size}px ${SERIF}`;
+  const tail = ` [${unit}]`;
+  const wt = g.measureText(tail).width;
+  g.font = `italic ${size}px ${SERIF}`;
+  const ws = g.measureText(sym).width + (sub ? g.measureText(sub).width * 0.72 : 0);
+  const x0 = align === 'center' ? -(ws + wt) / 2 : 0;
+  g.fillStyle = INK;
+  const w = symbol(g, x0, 0, sym, sub, size);
+  g.font = `${size}px ${SERIF}`;
+  g.textAlign = 'left';
+  g.fillText(tail, x0 + w, 0);
+  g.restore();
+}
+
+function comGlyph(g, x, y, r) {
+  g.fillStyle = '#fff';
+  g.beginPath(); g.arc(x, y, r, 0, 2 * Math.PI); g.fill();
+  g.fillStyle = INK;
+  for (const a of [0, Math.PI]) { g.beginPath(); g.moveTo(x, y); g.arc(x, y, r, a - Math.PI / 2, a); g.closePath(); g.fill(); }
+  g.strokeStyle = INK; g.lineWidth = 1.2;
+  g.beginPath(); g.arc(x, y, r, 0, 2 * Math.PI); g.stroke();
+}
+
+function drawFigures() {
+  if (!robot) return;
+  drawInset();
+  if (document.body.classList.contains('clean')) return;
+  drawTopView();
+  drawSeries();
+}
+
+// Figure 1 overlay: orientation triad (bottom left), scale bar (bottom right), time (top right)
+const _q = new THREE.Quaternion();
+const TRIAD = [['x', new THREE.Vector3(1, 0, 0), '#b3261e'], ['y', new THREE.Vector3(0, 0, -1), '#2e7d32'], ['z', new THREE.Vector3(0, 1, 0), '#1f4e8c']];
+function drawInset() {
+  const { g, W, H } = canvas2d($('#inset'));
+  if (state.mode !== 'manual') {
+    const t = state.mode === 'replay' ? replayTime(state.replay, state.t) : state.t;
+    g.fillStyle = INK;
+    g.textAlign = 'right';
+    symbol(g, W - 96, 22, 't', '', 15);
+    g.font = `14px ${MONO}`;
+    g.textAlign = 'right';
+    g.fillText(`= ${t.toFixed(2)} s`, W - 12, 22);
+  }
+  if (!inset.show) return;
+  // triad: world axes seen from the camera
+  _q.copy(camera.quaternion).invert();
+  const ox = 46, oy = H - 44, len = 30;
+  const axes = TRIAD.map(([n, v, c]) => ({ n, c, p: v.clone().applyQuaternion(_q) })).sort((a, b) => a.p.z - b.p.z);
+  for (const a of axes) {
+    const ex = ox + a.p.x * len, ey = oy - a.p.y * len;
+    g.strokeStyle = a.c; g.fillStyle = a.c; g.lineWidth = 1.6;
+    g.beginPath(); g.moveTo(ox, oy); g.lineTo(ex, ey); g.stroke();
+    const ang = Math.atan2(ey - oy, ex - ox), hl = 6;
+    if (Math.hypot(ex - ox, ey - oy) > 6) {
+      g.beginPath(); g.moveTo(ex, ey);
+      g.lineTo(ex - hl * Math.cos(ang - 0.4), ey - hl * Math.sin(ang - 0.4));
+      g.lineTo(ex - hl * Math.cos(ang + 0.4), ey - hl * Math.sin(ang + 0.4));
+      g.closePath(); g.fill();
+    }
+    symbol(g, ox + a.p.x * (len + 10), oy - a.p.y * (len + 10) + 5, a.n, '', 14, 'center');
+  }
+  g.fillStyle = INK;
+  g.beginPath(); g.arc(ox, oy, 2, 0, 2 * Math.PI); g.fill();
+  // scale bar at the depth of the orbit target
+  const dist = camera.position.distanceTo(controls.target);
+  const pxPerM = (H / (2 * dist * Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)))) * camera.zoom;
+  const len_m = [0.1, 0.2, 0.25, 0.5, 1, 2].find((m) => m * pxPerM >= 60) ?? 2;
+  const bw = len_m * pxPerM, bx = W - 18 - bw, by = H - 22;
+  g.strokeStyle = INK; g.lineWidth = 1.4;
+  g.beginPath();
+  g.moveTo(bx, by - 5); g.lineTo(bx, by); g.lineTo(bx + bw, by); g.lineTo(bx + bw, by - 5);
+  g.moveTo(bx + bw / 2, by); g.lineTo(bx + bw / 2, by - 3);
+  g.stroke();
+  g.font = `13px ${SERIF}`; g.textAlign = 'center'; g.fillStyle = INK;
+  g.fillText(`${len_m < 1 ? len_m.toFixed(len_m === 0.25 ? 2 : 1) : len_m} m`, bx + bw / 2, by - 8);
+  g.font = `italic 11.5px ${SERIF}`; g.fillStyle = '#7a7a7a';
+  g.fillText('at the view centre', bx + bw / 2, by + 13);
+}
+
+// Figure 2a: ground plane seen from above, x forward (right), y left (up), equal axes
+const _c = new THREE.Vector3();
+function drawTopView() {
+  const { g, W, H } = canvas2d($('#plot-top'));
+  const L = 44, R = 8, T = 6, B = 30;
+  const pw = W - L - R, ph = H - T - B;
+  if (pw < 20 || ph < 20) return;
+  const spanY = 0.8;
+  const s = ph / spanY;
+  // follow the CoM during a walking replay, otherwise stay on the starting stance
+  const xc = state.mode === 'replay' && state.replay.follow ? com.x : 0.04, yc = 0;
+  const X = (x) => L + pw / 2 + (x - xc) * s;
+  const Y = (y) => T + ph / 2 - (y - yc) * s;
+  const x0 = xc - pw / 2 / s, x1 = xc + pw / 2 / s, y0 = yc - spanY / 2, y1 = yc + spanY / 2;
+
+  g.save();
+  g.beginPath(); g.rect(L, T, pw, ph); g.clip();
+  g.strokeStyle = CSS.faint; g.lineWidth = 1;
+  for (let v = Math.ceil(x0 * 10) / 10; v <= x1; v += 0.1) { g.beginPath(); g.moveTo(X(v), T); g.lineTo(X(v), T + ph); g.stroke(); }
+  for (let v = Math.ceil(y0 * 10) / 10; v <= y1; v += 0.1) { g.beginPath(); g.moveTo(L, Y(v)); g.lineTo(L + pw, Y(v)); g.stroke(); }
+
+  // planned footholds
+  const R_ = state.mode === 'replay' ? state.replay : null;
+  if (R_?.footprints?.length && R_.sole_size) {
+    const [sx, sy] = R_.sole_size;
+    g.strokeStyle = '#9a9a94'; g.lineWidth = 1; g.setLineDash([3, 2]);
+    for (const [fx, fy] of R_.footprints) g.strokeRect(X(fx - sx / 2), Y(fy + sy / 2), sx * s, sy * s);
+    g.setLineDash([]);
+  }
+  // soles
+  lastSupport.contact.forEach((on, k) => {
+    const f = feet[k];
+    const pts = f.userData.sole.map((c) => { _c.copy(c).applyMatrix4(f.matrixWorld); return [X(_c.x), Y(-_c.z)]; });
+    g.beginPath();
+    pts.forEach(([px, py], i) => (i ? g.lineTo(px, py) : g.moveTo(px, py)));
+    g.closePath();
+    if (on) { g.fillStyle = CSS.foot; g.fill(); g.strokeStyle = '#8a8a84'; g.lineWidth = 1; g.stroke(); }
+    else { g.setLineDash([3, 2]); g.strokeStyle = '#8a8a84'; g.lineWidth = 1; g.stroke(); g.setLineDash([]); }
+  });
+  // support polygon
+  const hull = lastSupport.hull;
+  const ok = lastSupport.margin !== null && lastSupport.margin >= 0;
+  if (hull.length >= 3) {
+    g.beginPath();
+    hull.forEach(([hx, hz], i) => (i ? g.lineTo(X(hx), Y(-hz)) : g.moveTo(X(hx), Y(-hz))));
+    g.closePath();
+    g.fillStyle = ok ? 'rgba(31,78,140,0.10)' : 'rgba(179,38,30,0.10)';
+    g.fill();
+    g.strokeStyle = ok ? CSS.blue : CSS.red; g.lineWidth = 1.5; g.stroke();
+  }
+  // CoM path
+  g.lineWidth = 1;
+  if (R_) {
+    const S = R_.series, n = S.t.length;
+    const now = Math.round(replayTime(R_, state.t) * R_.rate_hz);
+    g.strokeStyle = '#c9c9c3';
+    g.beginPath();
+    for (let i = 0; i < n; i++) (i ? g.lineTo(X(S.cx[i]), Y(S.cy[i])) : g.moveTo(X(S.cx[i]), Y(S.cy[i])));
+    g.stroke();
+    g.strokeStyle = '#555';
+    g.beginPath();
+    for (let i = 0; i <= Math.min(now, n - 1); i++) (i ? g.lineTo(X(S.cx[i]), Y(S.cy[i])) : g.moveTo(X(S.cx[i]), Y(S.cy[i])));
+    g.stroke();
+  } else if (history.length > 1) {
+    g.strokeStyle = '#555';
+    g.beginPath();
+    history.forEach((h, i) => (i ? g.lineTo(X(h.cx), Y(h.cy)) : g.moveTo(X(h.cx), Y(h.cy))));
+    g.stroke();
+  }
+  comGlyph(g, X(com.x), Y(-com.z), 5);
+  g.restore();
+
+  // axes
+  g.strokeStyle = INK; g.lineWidth = 1;
+  g.strokeRect(L + 0.5, T + 0.5, pw - 1, ph - 1);
+  g.fillStyle = INK; g.font = `11.5px ${SERIF}`;
+  const tx = ticks(x0, x1, Math.max(2, Math.floor(pw / 55)));
+  g.textAlign = 'center';
+  for (const v of tx.list) {
+    g.beginPath(); g.moveTo(X(v), T + ph); g.lineTo(X(v), T + ph + 4); g.stroke();
+    g.fillText(v.toFixed(tx.dec), X(v), T + ph + 15);
+  }
+  const ty = ticks(y0, y1, 4);
+  g.textAlign = 'right';
+  for (const v of ty.list) {
+    g.beginPath(); g.moveTo(L - 4, Y(v)); g.lineTo(L, Y(v)); g.stroke();
+    g.fillText(v.toFixed(ty.dec), L - 6, Y(v) + 4);
+  }
+  axisLabel(g, L + pw / 2, H - 2, 'x', '', 'm', 12.5, 'center');
+  axisLabel(g, 11, T + ph / 2, 'y', '', 'm', 12.5, 'center', true);
+}
+
+// Figure 2b: one CoM coordinate (or the margin) against time
+function seriesData() {
+  const Q = QTY[plot.qty];
+  if (state.mode === 'replay') {
+    const R_ = state.replay, S = R_.series;
+    return { t: S.t, v: S[plot.qty], k: Q.k, t0: 0, t1: R_.duration_s, now: replayTime(R_, state.t), phases: R_.phases };
+  }
+  const t = history.map((h) => h.t), v = history.map((h) => h[plot.qty]);
+  const t1 = Math.max(plot.clock, TS_WINDOW);
+  return { t, v, k: Q.k, t0: t1 - TS_WINDOW, t1, now: plot.clock, phases: null };
+}
+
+function drawSeries() {
+  const cv = $('#plot-ts');
+  const { g, W, H } = canvas2d(cv);
+  const L = 54, R = 10, T = 6, B = 30;
+  const pw = W - L - R, ph = H - T - B;
+  if (pw < 20 || ph < 20) return;
+  const Q = QTY[plot.qty];
+  const D = seriesData();
+  const n = D.t.length;
+  let lo = Infinity, hi = -Infinity;
+  for (let i = 0; i < n; i++) {
+    if (D.t[i] < D.t0) continue;
+    const v = D.v[i] * D.k;
+    if (Number.isFinite(v)) { lo = Math.min(lo, v); hi = Math.max(hi, v); }
+  }
+  if (plot.qty === 'd' && Number.isFinite(lo)) { lo = Math.min(lo, 0); hi = Math.max(hi, 0); }
+  if (!Number.isFinite(lo)) { lo = 0; hi = 1; }
+  if (hi - lo < Q.minSpan) { const m = (hi + lo) / 2; lo = m - Q.minSpan / 2; hi = m + Q.minSpan / 2; }
+  const pad = (hi - lo) * 0.08;
+  lo -= pad; hi += pad;
+  const X = (t) => L + ((t - D.t0) / (D.t1 - D.t0)) * pw;
+  const Y = (v) => T + ph - ((v - lo) / (hi - lo)) * ph;
+  plot.map = { L, pw, T, ph, t0: D.t0, t1: D.t1 };
+
+  // phase bands
+  g.save();
+  g.beginPath(); g.rect(L, T, pw, ph); g.clip();
+  if (D.phases) {
+    g.font = `italic 11px ${SERIF}`; g.textAlign = 'left';
+    D.phases.forEach((p, i) => {
+      if (i % 2 === 1) { g.fillStyle = '#f3f3f0'; g.fillRect(X(p.t0), T, X(p.t1) - X(p.t0), ph); }
+      const wpx = X(p.t1) - X(p.t0);
+      g.fillStyle = '#8a8a84';
+      if (wpx > g.measureText(p.label).width + 8) g.fillText(p.label, X(p.t0) + 4, T + 12);
+    });
+  }
+  const ty = ticks(lo, hi, 4);
+  g.strokeStyle = CSS.faint; g.lineWidth = 1;
+  for (const v of ty.list) { g.beginPath(); g.moveTo(L, Y(v)); g.lineTo(L + pw, Y(v)); g.stroke(); }
+  if (plot.qty === 'd' && lo < 0 && hi > 0) {
+    g.strokeStyle = CSS.red; g.setLineDash([4, 3]);
+    g.beginPath(); g.moveTo(L, Y(0)); g.lineTo(L + pw, Y(0)); g.stroke();
+    g.setLineDash([]);
+  }
+  // data
+  g.strokeStyle = INK; g.lineWidth = 1.4;
+  g.beginPath();
+  let pen = false;
+  for (let i = 0; i < n; i++) {
+    const v = D.v[i] * D.k;
+    if (!Number.isFinite(v) || D.t[i] < D.t0 - 0.1) { pen = false; continue; }
+    pen ? g.lineTo(X(D.t[i]), Y(v)) : g.moveTo(X(D.t[i]), Y(v));
+    pen = true;
+  }
+  g.stroke();
+  // current time
+  const vNow = state.mode === 'replay'
+    ? D.v[Math.min(n - 1, Math.round(D.now * state.replay.rate_hz))] * D.k
+    : (n ? D.v[n - 1] * D.k : NaN);
+  if (state.mode === 'replay') {
+    g.strokeStyle = CSS.blue; g.lineWidth = 1.2;
+    g.beginPath(); g.moveTo(X(D.now), T); g.lineTo(X(D.now), T + ph); g.stroke();
+  }
+  if (Number.isFinite(vNow)) {
+    g.fillStyle = CSS.blue;
+    g.beginPath(); g.arc(X(D.now), Y(vNow), 3.2, 0, 2 * Math.PI); g.fill();
+  }
+  // hover readout
+  const hv = plot.hover;
+  if (hv && hv.x >= L && hv.x <= L + pw && n) {
+    const th = D.t0 + ((hv.x - L) / pw) * (D.t1 - D.t0);
+    let best = 0;
+    for (let i = 1; i < n; i++) if (Math.abs(D.t[i] - th) < Math.abs(D.t[best] - th)) best = i;
+    const v = D.v[best] * D.k;
+    if (Number.isFinite(v)) {
+      g.strokeStyle = '#9a9a94'; g.lineWidth = 1;
+      g.beginPath(); g.moveTo(X(D.t[best]), T); g.lineTo(X(D.t[best]), T + ph); g.stroke();
+      g.fillStyle = INK;
+      g.beginPath(); g.arc(X(D.t[best]), Y(v), 2.6, 0, 2 * Math.PI); g.fill();
+      const dec = plot.qty === 'd' ? 2 : 4;
+      const tLabel = state.mode === 'replay' ? `t = ${D.t[best].toFixed(2)} s, ` : '';
+      const txt = `${tLabel}${Q.sym}${Q.sub ? '_' + Q.sub : ''} = ${v.toFixed(dec)} ${Q.unit}`;
+      g.font = `12px ${MONO}`;
+      const tw = g.measureText(txt).width + 10;
+      const bx = Math.min(Math.max(L + 2, X(D.t[best]) + 8), L + pw - tw - 2);
+      g.fillStyle = 'rgba(255,255,255,0.92)'; g.fillRect(bx, T + ph - 22, tw, 18);
+      g.strokeStyle = '#bdbdb6'; g.strokeRect(bx + 0.5, T + ph - 21.5, tw - 1, 17);
+      g.fillStyle = INK; g.textAlign = 'left';
+      g.fillText(txt, bx + 5, T + ph - 9);
+    }
+  }
+  g.restore();
+
+  // axes
+  g.strokeStyle = INK; g.lineWidth = 1;
+  g.strokeRect(L + 0.5, T + 0.5, pw - 1, ph - 1);
+  g.fillStyle = INK; g.font = `11.5px ${SERIF}`;
+  g.textAlign = 'right';
+  for (const v of ty.list) {
+    g.beginPath(); g.moveTo(L - 4, Y(v)); g.lineTo(L, Y(v)); g.stroke();
+    g.fillText(v.toFixed(ty.dec), L - 6, Y(v) + 4);
+  }
+  // recorded runs: absolute time; kinematic motions: time relative to now
+  const rel = state.mode !== 'replay';
+  const off = rel ? D.t1 : 0;
+  const tx = ticks(D.t0 - off, D.t1 - off, Math.max(2, Math.floor(pw / 60)));
+  g.textAlign = 'center';
+  for (const v of tx.list) {
+    g.beginPath(); g.moveTo(X(v + off), T + ph); g.lineTo(X(v + off), T + ph + 4); g.stroke();
+    g.fillText(v === 0 ? '0' : (v < 0 ? '−' : '') + Math.abs(v).toFixed(tx.dec), X(v + off), T + ph + 15);
+  }
+  axisLabel(g, L + pw / 2, H - 2, 't', '', 's', 12.5, 'center');
+  axisLabel(g, 12, T + ph / 2, Q.sym, Q.sub, Q.unit, 12.5, 'center', true);
+}
+
+function bindPlotPointer() {
+  const cv = $('#plot-ts');
+  const pos = (ev) => { const r = cv.getBoundingClientRect(); return { x: ev.clientX - r.left, y: ev.clientY - r.top }; };
+  const seek = (ev) => {
+    if (state.mode !== 'replay' || !plot.map) return;
+    const { L, pw, t0, t1 } = plot.map;
+    state.t = clamp(t0 + ((pos(ev).x - L) / pw) * (t1 - t0), 0, state.replay.duration_s);
+  };
+  cv.addEventListener('pointermove', (ev) => { plot.hover = pos(ev); if (ev.buttons) seek(ev); });
+  cv.addEventListener('pointerleave', () => { plot.hover = null; });
+  cv.addEventListener('pointerdown', (ev) => { seek(ev); cv.setPointerCapture(ev.pointerId); });
+  cv.style.cursor = 'crosshair';
 }
 
 // ---------------------------------------------------------------- picking & dragging
@@ -903,7 +1383,7 @@ addEventListener('keydown', (e) => {
   if (e.target.closest?.('input, textarea') && e.key !== ' ') return;
   if (e.key === ' ') { e.preventDefault(); togglePause(); }
   else if (e.key === 'r' || e.key === 'R') setView(VIEW);
-  else if (e.key === 'h' || e.key === 'H') togglePanel($('#panel').classList.contains('hidden'));
+  else if (e.key === 'h' || e.key === 'H') togglePanel(document.body.classList.contains('nopanel'));
 });
 
 // ---------------------------------------------------------------- camera & sizing
@@ -920,29 +1400,21 @@ function setView({ az, el, dist, target }) {
 }
 
 // World extent (m) kept in view around VIEW.target: the robot is ~1.9 m tall and ~1.1 m
-// wide with its arms down, plus a margin. Only phones and narrow windows need to zoom out.
+// wide with its arms down, plus a margin.
 const FIT = { h: 2.1, w: 1.5 };
 
-function resize(w = innerWidth, h = innerHeight, updateStyle = true) {
+function figSize() {
+  const r = $('#fig1').getBoundingClientRect();
+  return [Math.max(1, Math.round(r.width)), Math.max(1, Math.round(r.height))];
+}
+
+function resize(w, h, updateStyle = true) {
+  if (w === undefined) [w, h] = figSize();
   renderer.setSize(w, h, updateStyle);
   camera.aspect = w / h;
-  // frame the robot in the part of the screen the UI leaves free: beside the panel on
-  // wide screens, between the title card and the bottom sheet on phones
-  const panel = $('#panel');
-  const panelShown = CAPTURE !== 'frames' && !document.body.classList.contains('clean')
-    && !panel.classList.contains('hidden');
-  let left = 0, right = w, top = 0, bottom = h;
-  if (panelShown && w > 760) right = w - panel.offsetWidth - 16;
-  else if (panelShown) {
-    top = $('#brand').getBoundingClientRect().bottom;
-    bottom = h - panel.offsetHeight - 8;
-  }
-  const offX = w / 2 - (left + right) / 2, offY = h / 2 - (top + bottom) / 2;
-  if (offX || offY) camera.setViewOffset(w, h, offX, offY, w, h);
-  else camera.clearViewOffset();
-  // zoom out (never in) until FIT fits that region at the default camera distance
+  // zoom out (never in) until FIT fits Figure 1 at the default camera distance
   const pxPerM = h / (2 * VIEW.dist * Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)));
-  camera.zoom = Math.min(1, (bottom - top) / (FIT.h * pxPerM), (right - left) / (FIT.w * pxPerM));
+  camera.zoom = Math.min(1, h / (FIT.h * pxPerM), w / (FIT.w * pxPerM));
   camera.updateProjectionMatrix();
 }
 
@@ -972,6 +1444,15 @@ function step(dt) {
   updateKinematics();
   if (state.mode === 'replay') updatePushArrow(state.replay, replayTime(state.replay, state.t));
   updateFollow(dt);
+  recordHistory(dt);
+}
+
+function recordHistory(dt) {
+  if (state.mode === 'replay' || (state.paused && state.mode !== 'manual')) return;
+  plot.clock += dt * (state.mode === 'manual' ? 1 : state.speed);
+  const d = lastSupport.margin;
+  history.push({ t: plot.clock, cx: com.x, cy: -com.z, cz: com.y, d: d === null ? NaN : d });
+  while (history.length && history[0].t < plot.clock - TS_WINDOW - 0.5) history.shift();
 }
 
 const clock = new THREE.Clock();
@@ -981,13 +1462,14 @@ function loop() {
   syncUI();
   controls.update();
   renderer.render(scene, camera);
+  drawFigures();
   requestAnimationFrame(loop);
 }
 
 // ---------------------------------------------------------------- boot
 async function main() {
   resize();
-  addEventListener('resize', () => !CAPTURE && resize());
+  if (CAPTURE !== 'frames') new ResizeObserver(() => resize()).observe($('#fig1'));
   setView(VIEW);
 
   const bar = $('#loader-bar');
@@ -1062,12 +1544,16 @@ async function main() {
   if (params.get('com') === '0') { overlay.visible = false; $('#t-com').checked = false; }
   if (params.get('axes') === '1') { $('#t-axes').checked = true; for (const a of axesHelpers) a.visible = true; }
   if (params.get('ui') === '0') document.body.classList.add('clean');
-  if (!CAPTURE || CAPTURE === 'shot') resize();   // apply the panel-aware view offset
+  if (params.get('panel') === '0') document.body.classList.add('nopanel');
+  if (params.has('plot') && QTY[params.get('plot')]) { plot.qty = params.get('plot'); plot.userQty = true; $('#ts-sel').value = plot.qty; }
+  $('#reopen').onclick = () => togglePanel(true);
+  if (!CAPTURE || CAPTURE === 'shot') resize();
   const view = {
     az: Number(params.get('az') ?? VIEW.az), el: Number(params.get('el') ?? VIEW.el),
     dist: Number(params.get('dist') ?? VIEW.dist), target: VIEW.target,
   };
   setView(view);
+  setPlotQty();
   refreshChips();
   step(0);
   syncUI();
@@ -1109,6 +1595,7 @@ async function captureFrames(view) {
 async function captureShot() {
   for (let i = 0; i < 3; i++) renderer.render(scene, camera);
   syncUI();
+  drawFigures();
   const img = $('#snapshot');
   img.src = renderer.domElement.toDataURL('image/png');
   await img.decode();

@@ -67,7 +67,15 @@ simulation and model differ, are in [`docs/calculations`](docs/calculations).
 The [viewer](https://mohammedabdelsaboor.github.io/Atlas-V3-Dynamics/) runs in
 the browser (WebGL, nothing to install). It parses this repository's URDF and
 meshes, rebuilds the kinematic tree with three.js, and draws the centre of mass
-against the support polygon.
+against the support polygon. The page is laid out like a paper figure:
+
+- Figure 1 is the 3D scene, with a world-frame triad, a scale bar and a caption
+  that names the source script and the calculation note of what is shown.
+- Figure 2a is the ground plane seen from above: soles in contact, support
+  polygon, planned footholds and the path of the CoM projection.
+- Figure 2b plots one CoM coordinate, or the stability margin *d*, against
+  time. For a recorded run it shows the whole run with its phases shaded.
+- Table 1 lists the current state in SI units.
 
 <p align="center">
   <a href="https://mohammedabdelsaboor.github.io/Atlas-V3-Dynamics/?anim=jump&amp;speed=0.4">
@@ -86,7 +94,7 @@ against the support polygon.
   the [closed-loop walk](https://mohammedabdelsaboor.github.io/Atlas-V3-Dynamics/?anim=walk_mujoco)
   and the [walking plan](https://mohammedabdelsaboor.github.io/Atlas-V3-Dynamics/?anim=walk_plan).
   The pelvis pose and joint angles are played back exactly as recorded
-  (`viewer/replays/*.json`); click or drag the time bar to seek.
+  (`viewer/replays/*.json`); click or drag the time bar or Figure 2b to seek.
 
 <details>
 <summary>Controls and URL parameters</summary>
@@ -95,7 +103,8 @@ against the support polygon.
 |---|---|
 | Drag / right-drag / scroll | orbit / pan / zoom |
 | Hover or drag a link | show or rotate its parent joint |
-| <kbd>Space</kbd>, <kbd>R</kbd>, <kbd>H</kbd> | play or pause, reset the camera, hide the panel |
+| <kbd>Space</kbd>, <kbd>R</kbd>, <kbd>H</kbd> | play or pause, reset the camera, hide the controls |
+| Hover / click Figure 2b | read a value / seek in a recorded run |
 
 | Parameter | Example | Effect |
 |---|---|---|
@@ -104,7 +113,8 @@ against the support polygon.
 | `T`, `L`, `h` | `?anim=walk&L=0.2` | gait period [s], step length [m], step height [m] |
 | `speed`, `t` | `?anim=jump&speed=0.25` | playback speed; start (frozen) at time *t* [s] |
 | `az`, `el`, `dist` | `?az=90&el=10` | camera azimuth and elevation [deg], distance [m] |
-| `axes`, `com`, `ui` | `?axes=1&com=0&ui=0` | joint axes, CoM overlay, panels |
+| `axes`, `com`, `ui` | `?axes=1&com=0&ui=0` | joint axes, CoM overlay, page around Figure 1 |
+| `panel`, `plot` | `?panel=0&plot=d` | hide the controls; quantity of Figure 2b: `cx`, `cy`, `cz`, `d` |
 
 To run it locally: `python3 -m http.server 8000` in the repository root, then
 open <http://localhost:8000/viewer/>. The site is redeployed by
