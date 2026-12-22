@@ -1,0 +1,275 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Atlas v3 · Interactive 3D Kinematics</title>
+<meta name="description" content="Interactive 3D viewer for the 28-DOF Atlas v3 humanoid: pose every joint, replay the open-loop gait, and inspect the centre of mass and support polygon.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Atlas v3 · Interactive 3D Kinematics">
+<meta property="og:description" content="Pose all 28 joints, replay the gait, and watch the centre of mass against the support polygon — in the browser.">
+<meta property="og:image" content="https://mohammedabdelsaboor.github.io/Atlas-V3-Dynamics/preview.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23121419'/%3E%3Cpath d='M32 10 50 54h-9l-3.6-9.5H26.6L23 54h-9zm0 15-4 11.5h8z' fill='%23ffb020'/%3E%3C/svg%3E">
+<style>
+  :root {
+    --bg: #0d0f13;
+    --glass: rgba(19, 22, 28, 0.82);
+    --line: rgba(255, 255, 255, 0.08);
+    --line-strong: rgba(255, 255, 255, 0.14);
+    --text: #e8ebf1;
+    --muted: #8d95a3;
+    --faint: #5d6573;
+    --accent: #ffb020;
+    --accent-soft: rgba(255, 176, 32, 0.16);
+    --ok: #39d98a;
+    --bad: #ff6b6b;
+    --radius: 14px;
+    --mono: ui-monospace, "JetBrains Mono", "SFMono-Regular", Menlo, Consolas, monospace;
+    color-scheme: dark;
+  }
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0; height: 100%; overflow: hidden; background: var(--bg); color: var(--text);
+    font: 13px/1.45 Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+  #scene { position: fixed; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; outline: none; }
+  #snapshot { position: fixed; inset: 0; width: 100%; height: 100%; display: none; }
+  .glass {
+    background: var(--glass); border: 1px solid var(--line); border-radius: var(--radius);
+    backdrop-filter: blur(14px) saturate(1.15); -webkit-backdrop-filter: blur(14px) saturate(1.15);
+    box-shadow: 0 12px 40px rgba(0, 0, 0, 0.35);
+  }
+  button { font: inherit; color: inherit; }
+  a { color: var(--accent); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+
+  /* --- brand (top-left) --- */
+  #brand { position: fixed; top: 16px; left: 16px; padding: 12px 16px 12px 14px; display: flex; gap: 12px; align-items: center; }
+  #brand .logo { width: 34px; height: 34px; border-radius: 9px; background: #1a1d24; display: grid; place-items: center; border: 1px solid var(--line); }
+  #brand .eyebrow { font-size: 10.5px; letter-spacing: .14em; text-transform: uppercase; color: var(--muted); }
+  #brand .title { font-size: 15px; font-weight: 650; letter-spacing: .01em; }
+  #brand .title b { color: var(--accent); font-weight: 650; }
+  #brand .gh { margin-left: 6px; display: grid; place-items: center; width: 30px; height: 30px; border-radius: 8px; border: 1px solid var(--line); color: var(--muted); }
+  #brand .gh:hover { color: var(--text); border-color: var(--line-strong); text-decoration: none; }
+
+  /* --- control panel (right) --- */
+  #panel { position: fixed; top: 16px; right: 16px; bottom: 16px; width: 344px; display: flex; flex-direction: column; overflow: hidden; transition: transform .25s ease, opacity .25s ease; }
+  #panel.hidden { transform: translateX(calc(100% + 24px)); opacity: 0; pointer-events: none; }
+  .panel-head { display: flex; align-items: center; justify-content: space-between; padding: 14px 16px 10px; border-bottom: 1px solid var(--line); }
+  .panel-head h1 { margin: 0; font-size: 14px; font-weight: 650; }
+  .panel-head .sub { color: var(--muted); font-size: 11.5px; }
+  .icon-btn { width: 30px; height: 30px; display: grid; place-items: center; border-radius: 8px; border: 1px solid var(--line); background: transparent; color: var(--muted); cursor: pointer; }
+  .icon-btn:hover { color: var(--text); border-color: var(--line-strong); }
+  .panel-body { overflow-y: auto; padding: 6px 16px 16px; scrollbar-width: thin; scrollbar-color: #2b313b transparent; }
+  .block { padding: 12px 0; border-bottom: 1px solid var(--line); }
+  .block:last-child { border-bottom: 0; }
+  .label { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; margin-bottom: 9px; font-size: 10.5px; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); }
+  .label .src { font: 10.5px var(--mono); letter-spacing: 0; text-transform: none; color: var(--faint); }
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; }
+  .chip { padding: 6px 11px; border-radius: 999px; border: 1px solid var(--line-strong); background: rgba(255,255,255,.03); cursor: pointer; font-size: 12.5px; transition: background .15s, border-color .15s; }
+  .chip:hover { background: rgba(255,255,255,.07); }
+  .chip.active { background: var(--accent-soft); border-color: var(--accent); color: #ffd48a; }
+  .chip .play { font-size: 9px; margin-left: 4px; opacity: .8; }
+
+  .param { display: grid; grid-template-columns: 92px 1fr 58px; align-items: center; gap: 8px; margin-top: 8px; }
+  .param span { color: var(--muted); font-size: 12px; }
+  .param output { font: 11.5px var(--mono); text-align: right; color: var(--text); }
+  #gait-params { margin-top: 4px; }
+  .param.off { opacity: .4; pointer-events: none; }
+  .mini:disabled { opacity: .4; cursor: default; }
+
+  .phasebar { position: relative; height: 22px; margin-top: 12px; border-radius: 6px; background: rgba(255,255,255,.05); overflow: hidden; border: 1px solid var(--line); }
+  .phasebar .fill { position: absolute; inset: 0 auto 0 0; width: 0; background: linear-gradient(90deg, rgba(255,176,32,.08), rgba(255,176,32,.38)); }
+  .phasebar .mid { position: absolute; top: 0; bottom: 0; left: 50%; width: 1px; background: var(--line-strong); }
+  .phasebar .txt { position: absolute; inset: 0; display: flex; align-items: center; justify-content: space-between; padding: 0 9px; font: 11px var(--mono); color: var(--text); }
+
+  .toggles { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 10px; }
+  .toggle { display: flex; align-items: center; gap: 8px; cursor: pointer; user-select: none; font-size: 12.5px; color: #cfd4dc; }
+  .toggle input { appearance: none; -webkit-appearance: none; width: 28px; height: 16px; border-radius: 99px; background: #2a2f38; position: relative; cursor: pointer; flex: none; transition: background .15s; margin: 0; }
+  .toggle input::after { content: ""; position: absolute; top: 2px; left: 2px; width: 12px; height: 12px; border-radius: 50%; background: #8d95a3; transition: transform .15s, background .15s; }
+  .toggle input:checked { background: rgba(255,176,32,.45); }
+  .toggle input:checked::after { transform: translateX(12px); background: #fff; }
+
+  details.group { border: 1px solid var(--line); border-radius: 10px; margin-top: 8px; background: rgba(255,255,255,.015); }
+  details.group > summary { list-style: none; cursor: pointer; padding: 8px 10px; display: flex; justify-content: space-between; align-items: center; font-size: 12.5px; font-weight: 600; }
+  details.group > summary::-webkit-details-marker { display: none; }
+  details.group > summary .count { color: var(--faint); font: 11px var(--mono); }
+  details.group > summary::after { content: "▸"; color: var(--muted); transition: transform .15s; margin-left: 8px; }
+  details.group[open] > summary::after { transform: rotate(90deg); }
+  .group-body { padding: 2px 10px 10px; }
+  .jrow { display: grid; grid-template-columns: 1fr 56px; gap: 2px 8px; align-items: center; padding: 5px 0; border-radius: 6px; transition: background .3s; }
+  .jrow + .jrow { border-top: 1px dashed rgba(255,255,255,.05); }
+  .jrow .name { font-size: 12px; color: #d5d9e0; }
+  .jrow .name code { font: 10.5px var(--mono); color: var(--faint); margin-left: 6px; }
+  .jrow output { grid-row: span 2; font: 11.5px var(--mono); text-align: right; color: var(--text); }
+  .jrow input { grid-column: 1; }
+  .jrow.flash { background: var(--accent-soft); }
+  .jrow.hot .name { color: var(--accent); }
+
+  input[type=range] { -webkit-appearance: none; appearance: none; width: 100%; height: 16px; margin: 0; background: transparent; cursor: pointer; --p: 50%; }
+  input[type=range]:focus { outline: none; }
+  input[type=range]::-webkit-slider-runnable-track { height: 4px; border-radius: 4px; background: linear-gradient(90deg, var(--accent) var(--p), rgba(255,255,255,.12) var(--p)); }
+  input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; width: 13px; height: 13px; margin-top: -4.5px; border-radius: 50%; background: #fff; box-shadow: 0 0 0 3px rgba(255,176,32,.3); }
+  input[type=range]::-moz-range-track { height: 4px; border-radius: 4px; background: rgba(255,255,255,.12); }
+  input[type=range]::-moz-range-progress { height: 4px; border-radius: 4px; background: var(--accent); }
+  input[type=range]::-moz-range-thumb { width: 13px; height: 13px; border: 0; border-radius: 50%; background: #fff; box-shadow: 0 0 0 3px rgba(255,176,32,.3); }
+
+  .actions { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 6px; }
+  .btn { padding: 8px 6px; border-radius: 9px; border: 1px solid var(--line-strong); background: rgba(255,255,255,.04); cursor: pointer; font-size: 12px; }
+  .btn:hover { background: rgba(255,255,255,.08); }
+  .mini { padding: 2px 8px; border-radius: 6px; border: 1px solid var(--line); background: transparent; color: var(--muted); cursor: pointer; font: 10.5px var(--mono); letter-spacing: 0; text-transform: none; }
+  .mini:hover { color: var(--text); }
+
+  /* --- telemetry HUD (bottom-left) --- */
+  #hud { position: fixed; left: 16px; bottom: 16px; padding: 12px 14px; min-width: 268px; font: 11.5px var(--mono); }
+  #hud .row { display: flex; justify-content: space-between; gap: 18px; padding: 1.5px 0; }
+  #hud .k { color: var(--muted); }
+  #hud .v { color: var(--text); text-align: right; }
+  #hud .stab { margin-top: 7px; padding-top: 7px; border-top: 1px solid var(--line); display: flex; align-items: center; gap: 8px; }
+  #hud .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--ok); box-shadow: 0 0 10px var(--ok); flex: none; }
+  #hud .dot.bad { background: var(--bad); box-shadow: 0 0 10px var(--bad); }
+  #hint { position: fixed; left: 50%; bottom: 18px; transform: translateX(-50%); padding: 7px 14px; font-size: 11.5px; color: var(--muted); white-space: nowrap; }
+  #hint b { color: #cfd4dc; font-weight: 600; }
+
+  #tooltip { position: fixed; pointer-events: none; padding: 8px 10px; font-size: 12px; display: none; z-index: 5; max-width: 260px; }
+  #tooltip .t { font-weight: 650; }
+  #tooltip .j { font: 11px var(--mono); color: var(--muted); margin-top: 2px; }
+  #tooltip .h { font-size: 11px; color: var(--accent); margin-top: 4px; }
+
+  #toast { position: fixed; top: 22px; left: 50%; transform: translate(-50%, -12px); padding: 8px 14px; font-size: 12.5px; opacity: 0; transition: opacity .2s, transform .2s; pointer-events: none; z-index: 6; }
+  #toast.show { opacity: 1; transform: translate(-50%, 0); }
+  #reopen { position: fixed; top: 16px; right: 16px; display: none; }
+  #reopen.show { display: grid; }
+
+  #loader { position: fixed; inset: 0; display: grid; place-items: center; background: var(--bg); z-index: 10; transition: opacity .4s; }
+  #loader.done { opacity: 0; pointer-events: none; }
+  #loader .box { width: 300px; text-align: center; }
+  #loader .t { font-size: 13px; color: var(--muted); margin-bottom: 12px; }
+  #loader .bar { height: 3px; border-radius: 3px; background: #1f242c; overflow: hidden; }
+  #loader .bar i { display: block; height: 100%; width: 0; background: var(--accent); transition: width .2s; }
+  #loader .err { color: var(--bad); margin-top: 14px; font: 12px var(--mono); white-space: pre-wrap; text-align: left; }
+
+  body.clean #brand, body.clean #panel, body.clean #hud, body.clean #hint, body.clean #reopen { display: none !important; }
+
+  @media (max-width: 1180px) { #hint { display: none; } }
+  @media (max-width: 760px) {
+    #panel { top: auto; left: 8px; right: 8px; bottom: 8px; width: auto; height: 46vh; }
+    #panel.hidden { transform: translateY(calc(100% + 24px)); }
+    #hud, #hint { display: none; }
+    #brand { top: 8px; left: 8px; padding: 9px 12px; }
+    #brand .eyebrow { display: none; }
+  }
+</style>
+<script type="importmap">
+{
+  "imports": {
+    "three": "https://cdn.jsdelivr.net/npm/three@0.188.0/build/three.module.js",
+    "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.188.0/examples/jsm/"
+  }
+}
+</script>
+</head>
+<body>
+<canvas id="scene" tabindex="0" aria-label="3D view of the Atlas v3 robot"></canvas>
+<img id="snapshot" alt="">
+
+<header id="brand" class="glass">
+  <div class="logo" aria-hidden="true">
+    <svg width="18" height="18" viewBox="0 0 64 64"><path d="M32 6 54 58H43l-4.3-11.4H25.3L21 58H10zm0 18-4.8 13.6h9.6z" fill="#ffb020"/></svg>
+  </div>
+  <div>
+    <div class="eyebrow">Atlas V3 Dynamics</div>
+    <div class="title">Atlas v3 · <b>28-DOF</b> interactive kinematics</div>
+  </div>
+  <a class="gh" href="https://github.com/mohammedabdelsaboor/Atlas-V3-Dynamics" title="Source on GitHub" target="_blank" rel="noopener">
+    <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8"/></svg>
+  </a>
+</header>
+
+<aside id="panel" class="glass" aria-label="Controls">
+  <div class="panel-head">
+    <div>
+      <h1>Controls</h1>
+      <div class="sub">Pose, animate and inspect the robot</div>
+    </div>
+    <button class="icon-btn" id="collapse" title="Hide panel (H)" aria-label="Hide panel">
+      <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M6 3l5 5-5 5"/></svg>
+    </button>
+  </div>
+  <div class="panel-body">
+    <section class="block">
+      <div class="label">Poses <span class="src">control_atlas.py</span></div>
+      <div class="chips" id="poses"></div>
+    </section>
+
+    <section class="block">
+      <div class="label">Motions <button class="mini" id="playpause" title="Play / pause (Space)">❚❚ pause</button></div>
+      <div class="chips" id="anims"></div>
+      <div id="gait-params">
+        <label class="param"><span>stride T</span><input type="range" id="p-T" min="0.6" max="2.4" step="0.05"><output id="o-T"></output></label>
+        <label class="param"><span>step length L</span><input type="range" id="p-L" min="0" max="0.25" step="0.005"><output id="o-L"></output></label>
+        <label class="param"><span>step height h</span><input type="range" id="p-h" min="0" max="0.12" step="0.002"><output id="o-h"></output></label>
+        <label class="param"><span>playback</span><input type="range" id="p-speed" min="0.1" max="2" step="0.05"><output id="o-speed"></output></label>
+      </div>
+      <div class="phasebar" title="Gait phase φ = (t mod T) / T">
+        <div class="fill" id="phase-fill"></div><div class="mid"></div>
+        <div class="txt"><span id="phase-left">φ —</span><span id="phase-right"></span></div>
+      </div>
+    </section>
+
+    <section class="block">
+      <div class="label">Display</div>
+      <div class="toggles">
+        <label class="toggle"><input type="checkbox" id="t-com" checked> CoM &amp; support</label>
+        <label class="toggle"><input type="checkbox" id="t-axes"> Joint axes</label>
+        <label class="toggle"><input type="checkbox" id="t-mirror"> Mirror L↔R</label>
+        <label class="toggle"><input type="checkbox" id="t-harness"> Harness pelvis</label>
+        <label class="toggle"><input type="checkbox" id="t-rotate"> Auto-rotate</label>
+        <label class="toggle"><input type="checkbox" id="t-wire"> Wireframe</label>
+      </div>
+    </section>
+
+    <section class="block">
+      <div class="label">Joints · 28 DOF <button class="mini" id="zero-all" title="Set every joint to 0">zero all</button></div>
+      <div id="joint-groups"></div>
+    </section>
+
+    <section class="block">
+      <div class="actions">
+        <button class="btn" id="copy-pose" title="Copy the current joint angles as a Python dict">Copy pose</button>
+        <button class="btn" id="share" title="Copy a link to this exact pose">Share link</button>
+        <button class="btn" id="reset-view" title="Reset camera (R)">Reset view</button>
+      </div>
+    </section>
+  </div>
+</aside>
+<button class="icon-btn glass" id="reopen" title="Show panel (H)" aria-label="Show panel">
+  <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M10 3L5 8l5 5"/></svg>
+</button>
+
+<footer id="hud" class="glass" aria-live="polite">
+  <div class="row"><span class="k">mode</span><span class="v" id="h-mode">—</span></div>
+  <div class="row"><span class="k">pelvis height</span><span class="v" id="h-pelvis">—</span></div>
+  <div class="row"><span class="k">CoM (x, y, z)</span><span class="v" id="h-com">—</span></div>
+  <div class="row"><span class="k">support</span><span class="v" id="h-support">—</span></div>
+  <div class="row"><span class="k">mass</span><span class="v" id="h-mass">—</span></div>
+  <div class="stab"><span class="dot" id="h-dot"></span><span id="h-stab">—</span></div>
+</footer>
+<div id="hint" class="glass"><b>Drag</b> orbit · <b>Right-drag</b> pan · <b>Scroll</b> zoom · <b>Drag a limb</b> to bend its joint</div>
+<div id="tooltip" class="glass"></div>
+<div id="toast" class="glass"></div>
+
+<div id="loader">
+  <div class="box">
+    <div class="t" id="loader-text">Loading Atlas v3…</div>
+    <div class="bar"><i id="loader-bar"></i></div>
+    <div class="err" id="loader-err"></div>
+  </div>
+</div>
+
+<noscript><p style="position:fixed;inset:0;display:grid;place-items:center">This viewer needs JavaScript and WebGL.</p></noscript>
+<script type="module" src="./main.js"></script>
+</body>
+</html>

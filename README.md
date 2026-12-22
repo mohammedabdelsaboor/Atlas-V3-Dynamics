@@ -1,8 +1,43 @@
 # Atlas V3 Dynamics — A ROS 2 / Gazebo Simulation Study of a 28-DOF Bipedal Humanoid
 
+<p align="center">
+  <a href="https://mohammedabdelsaboor.github.io/Atlas-V3-Dynamics/"><img alt="Launch the interactive 3D viewer" src="https://img.shields.io/badge/%E2%96%B6%20Launch-Interactive%203D%20Viewer-ffb020?style=for-the-badge&labelColor=1b1f27"></a>
+</p>
+
+<p align="center">
+  <img alt="ROS 2 Jazzy" src="https://img.shields.io/badge/ROS%202-Jazzy-22314E?logo=ros&logoColor=white">
+  <img alt="Gazebo Harmonic" src="https://img.shields.io/badge/Gazebo-Harmonic-F58113">
+  <img alt="MuJoCo" src="https://img.shields.io/badge/MuJoCo-physics-0B7285">
+  <img alt="Pinocchio" src="https://img.shields.io/badge/Pinocchio-rigid--body%20dynamics-6F42C1">
+  <img alt="three.js" src="https://img.shields.io/badge/three.js-WebGL%20viewer-000000?logo=threedotjs&logoColor=white">
+  <a href="https://github.com/mohammedabdelsaboor/Atlas-V3-Dynamics/actions/workflows/pages.yml"><img alt="Viewer deployment status" src="https://github.com/mohammedabdelsaboor/Atlas-V3-Dynamics/actions/workflows/pages.yml/badge.svg"></a>
+</p>
+
 > A self-contained workspace for kinematic modelling, physics simulation, and
 > open-loop gait synthesis of the Boston Dynamics **Atlas v3** humanoid, built on
-> **ROS 2 (Jazzy)** and **Gazebo Sim (Harmonic)**.
+> **ROS 2 (Jazzy)** and **Gazebo Sim (Harmonic)** — with an
+> **[interactive 3D viewer](https://mohammedabdelsaboor.github.io/Atlas-V3-Dynamics/)**
+> that runs in the browser.
+
+<p align="center">
+  <a href="https://mohammedabdelsaboor.github.io/Atlas-V3-Dynamics/?anim=walk">
+    <img src="assets/viewer_demo.gif" alt="The interactive 3D viewer: Atlas v3 walking while the joint sliders, gait phase and centre-of-mass telemetry update live" width="100%">
+  </a>
+  <br>
+  <sub><b>Interactive 3D viewer</b> — this repository's URDF and meshes, rendered with three.js in the browser. <b>Click the animation to open it.</b></sub>
+</p>
+
+<p align="center">
+  <b>Open the viewer in a pose:</b>
+  <a href="https://mohammedabdelsaboor.github.io/Atlas-V3-Dynamics/?pose=stand">Stand</a> ·
+  <a href="https://mohammedabdelsaboor.github.io/Atlas-V3-Dynamics/?pose=crouch">Crouch</a> ·
+  <a href="https://mohammedabdelsaboor.github.io/Atlas-V3-Dynamics/?pose=wave">Wave</a> ·
+  <a href="https://mohammedabdelsaboor.github.io/Atlas-V3-Dynamics/?pose=zero&amp;axes=1">Joint axes</a>
+  &nbsp;|&nbsp; <b>or a motion:</b>
+  <a href="https://mohammedabdelsaboor.github.io/Atlas-V3-Dynamics/?anim=walk">Walk</a> ·
+  <a href="https://mohammedabdelsaboor.github.io/Atlas-V3-Dynamics/?anim=step">Step in place</a> ·
+  <a href="https://mohammedabdelsaboor.github.io/Atlas-V3-Dynamics/?anim=phase1">Phase 1 squat</a>
+</p>
 
 <table>
   <tr>
@@ -41,28 +76,127 @@ to deliver a production balance controller.
 
 ---
 
+## Interactive 3D Viewer
+
+**[▶ Open the viewer](https://mohammedabdelsaboor.github.io/Atlas-V3-Dynamics/)** — nothing to
+install; it runs in any desktop or mobile browser with WebGL.
+
+The viewer loads this repository's own `atlas_v3.urdf` and STL meshes, rebuilds the
+kinematic tree in the browser, and drives it with motions ported line-for-line from the
+project's scripts:
+
+| You can… | Source in this repository |
+|---|---|
+| Pose all **28 joints** with sliders bounded by the joint limits, or **drag a limb** directly | `<limit lower/upper>` of each revolute joint in `atlas_v3.urdf` |
+| Apply the named poses **Zero, Stand, Crouch, Arms down, Wave** | `PREDEFINED_POSES` in `scripts/control_atlas.py` |
+| Replay the **walk** and **step-in-place** gait; tune stride `T`, step length `L`, step height `h` | `compute_gait_angles()` in `scripts/atlas_walk.py` — the equations of §5 |
+| Replay the **Phase 1 squat-and-sway** posture schedule | `targets(t)` in `control/scripts/phase1_stand_squat.py` |
+| Watch the **centre of mass** against the **support polygon**, with the stability margin | link masses and CoM offsets from the URDF `<inertial>` tags |
+| **Mirror** left/right edits, **harness** the pelvis, show **joint axes** or wireframe | — |
+| **Copy a pose** as a Python dict, or **share a link** to the exact pose | paste into `control_atlas.py` or the Phase 1 script |
+
+> **Reading the support-polygon overlay.** With the default gait (`T` = 1.2 s,
+> `L` = 0.10 m, `h` = 0.04 m) the swing foot clears the viewer's 12 mm contact threshold
+> only early in each swing, at roughly φ ≈ 0.1–0.25 and 0.6–0.75. In those
+> single-support windows the CoM projection sits about 1 cm outside the stance foot
+> (0.6–1.3 cm in the frames of the animation above) and the overlay turns red; with both
+> soles down the margin is 9–10 cm. That is §5.7 in numbers: the open-loop gait is only
+> quasi-statically reasoned, so it needs the harness (or a closed-loop balance
+> controller) to stay upright.
+
+<details>
+<summary><b>Controls &amp; keyboard shortcuts</b></summary>
+
+| Input | Action |
+|---|---|
+| Drag on empty space | Orbit the camera |
+| Right-drag / two-finger drag | Pan |
+| Scroll / pinch | Zoom |
+| Hover a link | Show the link, its parent joint, angle and limits |
+| Drag a link | Rotate its parent joint |
+| Click a link | Jump to that joint's slider |
+| <kbd>Space</kbd> | Play / pause the motion |
+| <kbd>R</kbd> | Reset the camera |
+| <kbd>H</kbd> | Hide / show the control panel |
+
+</details>
+
+<details>
+<summary><b>URL parameters</b> — link straight to a state</summary>
+
+| Parameter | Example | Effect |
+|---|---|---|
+| `pose` | `?pose=crouch` | start in a named pose: `zero`, `stand`, `crouch`, `t_pose`, `wave` |
+| `anim` | `?anim=phase1` | start a motion: `walk`, `step`, `phase1` |
+| `T`, `L`, `h` | `?anim=walk&L=0.2&h=0.08` | gait stride time [s], step length [m], step height [m] |
+| `speed` | `?anim=walk&speed=0.5` | playback speed |
+| `t` | `?anim=walk&t=0.3` | freeze the motion at time *t* [s] |
+| `az`, `el`, `dist` | `?az=90&el=10` | camera azimuth / elevation [deg] and distance [m] |
+| `axes`, `com` | `?axes=1&com=0` | show the joint axes / hide the CoM overlay |
+| `ui` | `?ui=0` | hide every panel for a clean view |
+| `#q=…` | made by **Share link** | an exact 28-joint pose |
+
+</details>
+
+<details>
+<summary><b>How it works</b> · run it locally</summary>
+
+```mermaid
+flowchart LR
+  U["atlas_v3.urdf<br/>meshes_v3/*.stl"] --> P["URDF parser<br/>links · joints · inertials"]
+  P --> T["three.js kinematic tree<br/>joint origin · axis · limits"]
+  M["motions.js<br/>control_atlas.py poses<br/>atlas_walk.py gait<br/>Phase 1 schedule"] --> T
+  T --> K["every frame:<br/>plant the feet, CoM,<br/>support polygon"]
+  K --> R["WebGL render<br/>+ panel and HUD"]
+```
+
+* `viewer/index.html` holds the layout and styling, `viewer/main.js` the URDF parser,
+  kinematic tree, picking and CoM/support analysis, and `viewer/motions.js` the poses and
+  gait. There is no build step; three.js is loaded from a CDN.
+* Joint origins follow the URDF convention `R = Rz(yaw)·Ry(pitch)·Rx(roll)`; the Z-up model
+  is rotated into three.js's Y-up frame.
+* During gait replay the stance foot is held fixed, so the pelvis travels over it; the feet
+  are kept on the floor unless **Harness pelvis** is on. This is kinematics only — there is
+  no physics in the browser.
+* The CoM is the mass-weighted mean of every link's `<inertial>` origin (150.3 kg in total);
+  the support polygon is the convex hull of the soles within 12 mm of the floor.
+* Every push that touches `viewer/`, the URDF or the meshes redeploys the site through
+  [`.github/workflows/pages.yml`](.github/workflows/pages.yml).
+* The animation at the top of this README is recorded from the viewer itself, one
+  headless-Firefox screenshot per frame:
+  [`tools/viewer_capture/make_readme_media.sh`](tools/viewer_capture/make_readme_media.sh)
+  re-records it (and the site's preview image) after the viewer changes.
+
+To run it locally, serve the repository root with any static file server:
+
+```bash
+python3 -m http.server 8000
+# then open http://localhost:8000/viewer/
+```
+
+</details>
+
+---
+
 ## 1. System Overview
 
-```
-                 ┌───────────────────────────────────────────────┐
-                 │                 Control Layer                  │
-                 │  control_atlas.py   atlas_walk.py   walker_node│
-                 └───────┬───────────────────┬───────────────┬────┘
-            gz topic /…/cmd_pos      joint_trajectory      /walk_cmd (ROS 2)
-                         │                   │                   │
-   ┌─────────────────────▼───────────────────▼───────────────────▼─────────────┐
-   │                        Gazebo Sim (Harmonic) — physics                     │
-   │   System plugins:  JointStatePublisher · JointTrajectoryController ·       │
-   │                    JointPositionController · IMU                           │
-   └───────────────┬─────────────────────────────────────┬──────────────────────┘
-                   │ /model/atlas_v3/joint_states         │ /model/atlas_v3/imu
-                   │                                      │
-            ┌──────▼──────────────── ros_gz_bridge ───────▼──────┐
-            │   /joint_states   /joint_trajectory   /imu  /clock │
-            └──────┬─────────────────────────────────────────────┘
-                   │ robot_state_publisher (URDF → TF)
-                   ▼
-                 RViz2  (kinematic visualization)
+```mermaid
+flowchart TB
+  subgraph CL["Control layer"]
+    direction LR
+    CA["control_atlas.py"]
+    AW["atlas_walk.py"]
+    WN["atlas_walker_node.py"]
+  end
+  GZ["<b>Gazebo Sim (Harmonic) — physics</b><br/>System plugins: JointStatePublisher · JointTrajectoryController<br/>JointPositionController · IMU"]
+  BR["<b>ros_gz_bridge</b><br/>/joint_states · /joint_trajectory · /imu · /clock"]
+  RV["<b>RViz2</b><br/>kinematic visualization"]
+  CA -- "gz topic /…/cmd_pos" --> GZ
+  AW -- "joint_trajectory" --> GZ
+  WN -- "/walk_cmd (ROS 2)" --> GZ
+  GZ -- "/model/atlas_v3/joint_states" --> BR
+  GZ -- "/model/atlas_v3/imu" --> BR
+  BR -- "robot_state_publisher (URDF → TF)" --> RV
 ```
 
 Two independent back-ends consume **the same joint configuration**:
@@ -275,10 +409,17 @@ tracker or whole-body QP) can be layered on top — a natural next step for stud
 Atlas-V3-Dynamics/
 ├── README.md                     ← this document
 ├── .gitignore
+├── .github/workflows/pages.yml   ← deploys the 3D viewer to GitHub Pages
+├── assets/                       ← figures and animations used in this README
+├── viewer/                       ← interactive 3D viewer (three.js, no build step)
+│   └── index.html · main.js · motions.js
+├── control/                      ← MuJoCo + Pinocchio control stack (Phase 1: stand/squat)
 ├── docs/
+│   ├── CONTROL_ROADMAP.md        ← five-phase control plan (LIPM/ZMP → whole-body QP → RL)
 │   ├── GAZEBO_CONTROL_GUIDE.md   ← full command reference
 │   └── UPSTREAM_PROVENANCE.md    ← origin of the model files
 ├── tools/                        ← dev utilities (lint, URDF helpers, SDF xslt)
+│   └── viewer_capture/           ← re-records the viewer animation and preview in assets/
 └── src/                          ← colcon source space (ament_cmake packages)
     ├── atlas_description/        ← core ROS 2 package: model, worlds, launch, scripts
     │   ├── urdf/  sdf/  meshes_v3/  robots/  rviz/

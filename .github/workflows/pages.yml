@@ -1,0 +1,52 @@
+name: Deploy 3D viewer to GitHub Pages
+
+# Publishes viewer/ together with the URDF and STL meshes it loads, so the
+# interactive viewer linked from the README always matches the robot model.
+on:
+  push:
+    branches: [main]
+    paths:
+      - "viewer/**"
+      - "src/atlas_description/urdf/atlas_v3.urdf"
+      - "src/atlas_description/meshes_v3/*.stl"
+      - "assets/viewer_preview.png"
+      - ".github/workflows/pages.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+# one deployment at a time; never cancel a deployment that is already running
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Assemble site (viewer + URDF + STL meshes)
+        run: |
+          mkdir -p _site/meshes
+          cp -r viewer/. _site/
+          cp src/atlas_description/urdf/atlas_v3.urdf _site/
+          cp src/atlas_description/meshes_v3/*.stl _site/meshes/
+          cp assets/viewer_preview.png _site/preview.png
+          du -sh _site
+          ls -R _site | head -50
+
+      - uses: actions/configure-pages@v6
+
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: _site
+
+      - id: deployment
+        uses: actions/deploy-pages@v5
